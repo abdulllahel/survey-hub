@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternfield Summit 2026 - Attendee Feedback</title>
+<style>
+:root{--accent:#b3265e;--ink:#2a1a24;--muted:#6d5a65;--bg:#fbf3f6;--card:#fff;--line:#e5ccd7;--err:#b00020}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font:16px/1.5 Georgia,"Times New Roman",serif;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+header{background:var(--accent);color:#fff;padding:28px 16px;text-align:center}
+header h1{margin:0;font-size:clamp(1.5rem,6vw,2.2rem)}
+header p{margin:6px 0 0}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar div{max-width:680px;margin:auto}
+progress{display:block;width:100%;height:10px;accent-color:var(--accent)}
+.bar span{font-size:.85rem;color:var(--muted)}
+main{max-width:712px;margin:auto;padding:16px}
+section,#done{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:4px 22px 4px 22px;padding:18px;margin-bottom:18px}
+h2{margin:0 0 14px;font-size:1.25rem;color:var(--accent)}
+.field{margin:0 0 18px;min-width:0}
+fieldset.field{border:0;padding:0}
+label,legend{display:block;font-weight:bold;padding:0;margin-bottom:4px}
+.opt{display:flex;gap:8px;align-items:center;font-weight:normal;margin:4px 0;min-height:30px}
+input,select,textarea{font:inherit;color:inherit;max-width:100%}
+input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{display:block;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #a98c9a;border-radius:8px;background:#fff}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week]{-webkit-appearance:none;appearance:none}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:72px;height:44px;padding:2px;border:1px solid #a98c9a;border-radius:8px;background:#fff}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[aria-invalid=true]{border-color:var(--err)!important}
+.hint{font-size:.85rem;color:var(--muted);margin:2px 0 6px}
+.error{color:var(--err);font-size:.9rem;margin:4px 0 0;min-height:0}
+output{font-weight:bold;color:var(--accent)}
+button{font:inherit;font-weight:bold;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Lanternfield Summit 2026</h1>
+<p>Attendee feedback for our fictional design and technology conference</p>
+</header>
+<div class="bar" id="bar"><div>
+<progress id="progress" max="100" value="0" aria-label="Form progress"></progress>
+<span id="progressText" aria-live="polite"></span>
+</div></div>
+<main>
+<form id="form" novalidate autocomplete="off">
+<section aria-labelledby="s1">
+<h2 id="s1">About you</h2>
+<div class="field"><label for="fullName">Full name *</label><input type="text" id="fullName" name="fullName" required></div>
+<div class="field"><label for="email">Email address *</label><input type="email" id="email" name="email" required></div>
+<div class="field"><label for="phone">Phone number</label><input type="tel" id="phone" name="phone"></div>
+<div class="field"><label for="website">Website or portfolio</label><p class="hint" id="websiteHint">Include https://</p><input type="url" id="website" name="website" aria-describedby="websiteHint"></div>
+<div class="field"><label for="passcode">Demo passcode, do not use a real password</label><p class="hint" id="passHint">This is never included in your download.</p><input type="password" id="passcode" name="passcode" autocomplete="new-password" aria-describedby="passHint"></div>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">Your visit</h2>
+<div class="field"><label for="visitDate">First day you attended *</label><input type="date" id="visitDate" name="visitDate" required></div>
+<div class="field"><label for="arrivalTime">Usual arrival time</label><input type="time" id="arrivalTime" name="arrivalTime"></div>
+<div class="field"><label for="leftAt">When did you leave the event?</label><input type="datetime-local" id="leftAt" name="leftAt"></div>
+<div class="field"><label for="nextMonth">Best month for the next summit</label><input type="month" id="nextMonth" name="nextMonth"></div>
+<div class="field"><label for="followWeek">Best week for a follow-up call</label><input type="week" id="followWeek" name="followWeek"></div>
+<div class="field"><label for="ticket">Ticket type *</label>
+<select id="ticket" name="ticket" required>
+<option value="">Choose one</option>
+<optgroup label="In person"><option>Full conference</option><option>Single day</option><option>Student</option></optgroup>
+<optgroup label="Online"><option>Live stream</option><option>Recordings only</option></optgroup>
+</select></div>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">Sessions</h2>
+<div class="field"><label for="speaker">Favourite speaker</label><p class="hint" id="spkHint">Search the suggestions or type your own.</p><input type="search" id="speaker" name="speaker" list="speakers" aria-describedby="spkHint">
+<datalist id="speakers"><option value="Mira Okonedo"></option><option value="Tobias Wren"></option><option value="Anika Solberg"></option><option value="Rafael Quint"></option></datalist></div>
+<div class="field"><label for="tracks">Tracks you attended</label><p class="hint" id="trkHint">Hold Ctrl or Command to choose more than one.</p>
+<select id="tracks" name="tracks" multiple size="5" aria-describedby="trkHint"><option>Product design</option><option>Engineering</option><option>Accessibility</option><option>Research</option><option>Leadership</option></select></div>
+<div class="field"><label for="sessionCount">Number of sessions attended</label><input type="number" id="sessionCount" name="sessionCount" min="0" max="40" step="1"></div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">Your opinion</h2>
+<div class="field"><label for="rating">Overall rating: <output id="ratingOut" for="rating"></output> out of 10</label><input type="range" id="rating" name="rating" min="0" max="10" value="5"></div>
+<fieldset class="field" id="recommendGroup"><legend>Would you recommend this event? *</legend>
+<label class="opt"><input type="radio" name="recommend" value="Yes" required> Yes</label>
+<label class="opt"><input type="radio" name="recommend" value="Maybe"> Maybe</label>
+<label class="opt"><input type="radio" name="recommend" value="No"> No</label></fieldset>
+<fieldset class="field"><legend>What did you enjoy?</legend>
+<label class="opt"><input type="checkbox" name="enjoyed" value="Talks"> Talks</label>
+<label class="opt"><input type="checkbox" name="enjoyed" value="Workshops"> Workshops</label>
+<label class="opt"><input type="checkbox" name="enjoyed" value="Networking"> Networking</label>
+<label class="opt"><input type="checkbox" name="enjoyed" value="Food and drink"> Food and drink</label></fieldset>
+<div class="field"><label for="badgeColour">Colour for next year's badge</label><input type="color" id="badgeColour" name="badgeColour" value="#b3265e"></div>
+<div class="field"><label for="comments">What should we improve? *</label><textarea id="comments" name="comments" rows="4" required></textarea></div>
+<div class="field"><label for="photo">Share a photo from the event</label><p class="hint" id="fileHint">The file stays on your device. Only its name, size and type are recorded.</p><input type="file" id="photo" name="photo" accept="image/*" aria-describedby="fileHint"></div>
+</section>
+<p class="hint">Fields marked * are required.</p>
+<button type="submit">Submit feedback</button>
+</form>
+
+<div id="done" hidden>
+<h2 id="doneTitle" tabindex="-1">Thank you for your feedback</h2>
+<p>Nothing was sent anywhere. Your answers exist only in this page. You can download a copy as a JSON file.</p>
+<div class="actions">
+<button type="button" id="download">Download JSON</button>
+<button type="button" id="again" class="alt">Start again</button>
+</div>
+</div>
+</main>
+<script>
+(function(){
+"use strict";
+var form=document.getElementById("form"),done=document.getElementById("done"),bar=document.getElementById("bar"),
+progress=document.getElementById("progress"),progressText=document.getElementById("progressText"),
+rating=document.getElementById("rating"),ratingOut=document.getElementById("ratingOut"),answers=null,touched={};
+
+var names=[];
+Array.prototype.forEach.call(form.elements,function(el){if(el.name&&names.indexOf(el.name)<0)names.push(el.name);});
+
+function group(name){return Array.prototype.filter.call(form.elements,function(el){return el.name===name;});}
+
+function filled(name){
+  var els=group(name),el=els[0];
+  if(el.type==="radio"||el.type==="checkbox")return els.some(function(e){return e.checked;});
+  if(el.type==="range"||el.type==="color")return !!touched[name];
+  if(el.multiple&&el.tagName==="SELECT")return el.selectedOptions.length>0;
+  return el.value.trim()!=="";
+}
+
+function update(){
+  var n=names.filter(filled).length;
+  progress.value=Math.round(n/names.length*100);
+  progressText.textContent=n+" of "+names.length+" answered";
+  ratingOut.textContent=rating.value;
+}
+
+function message(el){
+  var v=el.validity;
+  if(el.required&&el.type!=="radio"&&el.type!=="checkbox"&&el.value.trim()==="")return "This field is required.";
+  if(v.valid)return "";
+  if(v.valueMissing)return el.type==="radio"?"Please choose an option.":el.type==="checkbox"?"Please tick this box.":"This field is required.";
+  if(v.typeMismatch)return el.type==="email"?"Enter a valid email address.":"Enter a full web address, such as https://example.com.";
+  if(v.rangeUnderflow||v.rangeOverflow)return "Enter a number from "+el.min+" to "+el.max+".";
+  if(v.stepMismatch)return "Enter a whole number.";
+  if(v.badInput)return "Enter a valid value.";
+  return el.validationMessage;
+}
+
+function check(el){
+  var box=el.closest(".field"),text=message(el),err=box.querySelector(".error");
+  if(!err){err=document.createElement("p");err.className="error";err.id=el.name+"Error";box.appendChild(err);}
+  err.textContent=text;
+  err.hidden=!text;
+  group(el.name).forEach(function(e){
+    var ids=(e.getAttribute("aria-describedby")||"").split(" ").filter(function(i){return i&&i!==err.id;});
+    if(text){ids.push(err.id);e.setAttribute("aria-invalid","true");}else e.removeAttribute("aria-invalid");
+    if(ids.length)e.setAttribute("aria-describedby",ids.join(" "));else e.removeAttribute("aria-describedby");
+  });
+  return !text;
+}
+
+function onEdit(e){
+  if(!e.target.name)return;
+  touched[e.target.name]=true;
+  var first=group(e.target.name)[0];
+  if(first.closest(".field").querySelector(".error:not([hidden])"))check(first);
+  update();
+}
+form.addEventListener("input",onEdit);
+form.addEventListener("change",onEdit);
+
+function collect(){
+  var data={};
+  names.forEach(function(name){
+    var els=group(name),el=els[0];
+    if(el.type==="password")return;
+    if(el.type==="checkbox")data[name]=els.filter(function(e){return e.checked;}).map(function(e){return e.value;});
+    else if(el.type==="radio"){var c=els.filter(function(e){return e.checked;})[0];data[name]=c?c.value:"";}
+    else if(el.type==="file")data[name]=el.files.length?{name:el.files[0].name,size:el.files[0].size,type:el.files[0].type}:null;
+    else if(el.multiple&&el.tagName==="SELECT")data[name]=Array.prototype.map.call(el.selectedOptions,function(o){return o.value;});
+    else if(el.type==="number"||el.type==="range")data[name]=el.value===""?null:Number(el.value);
+    else data[name]=el.value.trim();
+  });
+  return data;
+}
+
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+  var bad=null;
+  names.forEach(function(name){var el=group(name)[0];if(!check(el)&&!bad)bad=el;});
+  if(bad){bad.focus();bad.closest(".field").scrollIntoView({block:"center"});return;}
+  answers=collect();
+  form.reset();
+  form.hidden=true;bar.hidden=true;done.hidden=false;
+  window.scrollTo(0,0);
+  document.getElementById("doneTitle").focus();
+});
+
+document.getElementById("download").addEventListener("click",function(){
+  var url=URL.createObjectURL(new Blob([JSON.stringify(answers,null,2)],{type:"application/json"}));
+  var a=document.createElement("a");
+  a.href=url;a.download="lanternfield-feedback.json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+});
+
+document.getElementById("again").addEventListener("click",function(){
+  answers=null;touched={};
+  form.reset();
+  form.querySelectorAll(".error").forEach(function(p){p.textContent="";p.hidden=true;});
+  form.querySelectorAll("[aria-invalid]").forEach(function(el){el.removeAttribute("aria-invalid");});
+  done.hidden=true;form.hidden=false;bar.hidden=false;
+  update();
+  window.scrollTo(0,0);
+  document.getElementById("fullName").focus();
+});
+
+update();
+})();
+</script>
+</body>
+</html>

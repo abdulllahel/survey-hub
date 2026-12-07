@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinetic Loft: Member Intake</title>
+<style>
+:root{--bg:#10140f;--card:#191f17;--line:#333d2f;--ink:#eef3e8;--mute:#a3ad9b;--acc:#c6f432;--on:#141a05;--err:#ff8f7a}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:660px;margin:0 auto;padding:0 12px 60px}
+header{padding:28px 0 8px}
+h1{font-size:2.2rem;line-height:1.05;margin:0;text-transform:uppercase;letter-spacing:-.02em;font-style:italic;font-weight:900}
+h1 span{color:var(--acc)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.track{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.bar small{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 14px;margin:14px 0}
+h2{margin:0 0 6px;font-size:1.05rem;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+.f{margin:22px 0 0;min-width:0;scroll-margin-top:60px}
+.lab{display:block;font-weight:700;margin-bottom:4px}
+.req::after{content:" *";color:var(--acc)}
+.hint{color:var(--mute);font-size:.85rem;margin:0 0 8px}
+.err{color:var(--err);font-size:.88rem;margin:6px 0 0;min-height:0}
+.f.bad{border-left:3px solid var(--err);padding-left:8px}
+input[type=text],input[type=tel],input[type=number],input[type=time],select{width:100%;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;color-scheme:dark}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[aria-pressed=true],[aria-checked=true],[aria-selected=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cards button{padding:10px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.85rem}
+.cards svg{width:44px;height:44px}
+@media(max-width:440px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,48px));gap:6px}
+.otp input[type=text]{text-align:center;padding:10px 0;font-size:1.3rem}
+.wheelbox{position:relative;max-width:280px}
+.wheel{height:200px;overflow-y:auto;scroll-snap-type:y mandatory;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:79px 0;scrollbar-width:none;overscroll-behavior:contain}
+.wheel div{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;color:var(--mute);cursor:pointer}
+.wheel div[aria-selected=true]{background:none;color:var(--acc);font-weight:800;font-size:1.12rem}
+.wheelbox::after{content:"";position:absolute;left:8px;right:8px;top:80px;height:40px;border-block:2px solid var(--acc);pointer-events:none}
+.ruler{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ruler svg{display:block;width:100%;height:30px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
+output.big{display:block;font-size:1.5rem;font-weight:800}
+#body{display:block;width:100%;max-width:300px;margin:0 auto}
+#body [role=button]{fill:#38432f;stroke:var(--bg);stroke-width:2;cursor:pointer}
+#body [role=button]:hover{fill:#526043}
+#body [role=button][aria-pressed=true]{fill:var(--acc)}
+#body [role=button]:focus-visible{outline:none;stroke:#fff;stroke-width:3}
+#body text{fill:var(--mute);font-size:11px;text-anchor:middle}
+.pad{position:relative;width:100%;max-width:320px;aspect-ratio:1;border:1px solid var(--line);border-radius:12px;touch-action:none;cursor:crosshair;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 25%,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/25% 100%,var(--bg)}
+.pad b{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--acc);left:50%;top:50%;pointer-events:none}
+.pad em{position:absolute;font-size:.72rem;color:var(--mute);pointer-events:none}
+.calhead{display:flex;justify-content:space-between;align-items:center;max-width:340px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:340px;margin-top:8px;text-align:center}
+.cal span{color:var(--mute);font-size:.75rem}
+.cal button{padding:7px 0;border-radius:8px}
+.cal button.mid{background:#3a4719}
+.week{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:3px;user-select:none;-webkit-user-select:none;font-size:.72rem;text-align:center;align-items:center;color:var(--mute)}
+.week button{height:32px;padding:0;border-radius:6px;touch-action:none}
+.clockwrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+#clock{width:200px;height:200px;touch-action:none;cursor:pointer;flex:none}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);padding:0;color:#000;font-weight:900}
+.sw button[aria-checked=true]{border-color:#fff}
+.studio{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:340px}
+.studio button{padding:10px 0}
+.studio button:disabled{text-decoration:line-through}
+.front{max-width:340px;text-align:center;border:1px dashed var(--line);border-radius:8px;color:var(--mute);font-size:.8rem;margin-bottom:8px}
+.ac{position:relative}
+.ac ul{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.ac li{padding:9px 12px;cursor:pointer}
+#preview{max-width:160px;max-height:160px;border-radius:12px;display:block;margin-top:8px}
+input[type=file]{max-width:100%}
+#lock{width:100%;max-width:240px;display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;touch-action:none}
+#lock g{cursor:pointer}
+#lock circle{fill:var(--line)}
+#lock g[aria-pressed=true] circle{fill:var(--acc)}
+#lock g:focus-visible{outline:none}
+#lock g:focus-visible circle{stroke:#fff;stroke-width:4}
+#lock polyline{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.6;pointer-events:none}
+.slide{position:relative;height:54px;border-radius:30px;background:var(--bg);border:1px solid var(--line);user-select:none;-webkit-user-select:none}
+.slide span{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:.9rem;padding:0 50px;text-align:center}
+.slide div{position:absolute;top:3px;left:3px;width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font-weight:900;cursor:grab;touch-action:none;z-index:1}
+.go{width:100%;background:var(--acc);color:var(--on);border:0;font-weight:900;text-transform:uppercase;padding:15px;font-size:1.05rem}
+#done{text-align:center}
+#done textarea{width:100%;height:220px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:12px ui-monospace,monospace;text-align:left}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Kinetic <span>Loft</span></h1>
+  <p class="hint">Member intake for a fictional studio. Fields marked * are required. Please do not enter medical or identity details.</p>
+</header>
+
+<form id="form" novalidate autocomplete="off">
+<div class="bar">
+  <div class="track" id="prog" role="progressbar" aria-label="Form progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><i></i></div>
+  <small id="progtext">0 of 20 answered</small>
+</div>
+
+<section aria-labelledby="s1">
+  <h2 id="s1">1. You</h2>
+  <div class="f" data-f="avatar">
+    <span class="lab req" id="l-avatar">Training style avatar</span>
+    <div class="cards" id="avatars" role="radiogroup" aria-labelledby="l-avatar"></div>
+  </div>
+  <div class="f" data-f="phone">
+    <label class="lab req" for="phone">Phone number</label>
+    <p class="hint">Format: (555) 123-4567. A made-up number is fine.</p>
+    <input id="phone" type="tel" inputmode="numeric" placeholder="(___) ___-____" maxlength="14">
+  </div>
+  <div class="f" data-f="code" role="group" aria-labelledby="l-code">
+    <span class="lab req" id="l-code">One-time code (demo)</span>
+    <p class="hint">No message is sent. Enter the demo code <strong>246810</strong>.</p>
+    <div class="otp" id="otp"></div>
+  </div>
+  <div class="f" data-f="photo">
+    <label class="lab" for="photo">Profile photo</label>
+    <p class="hint">Optional. Take or choose a picture. It stays on your device.</p>
+    <input id="photo" type="file" accept="image/*" capture="user">
+    <img id="preview" alt="Preview of your chosen photo" hidden>
+    <button type="button" id="photoclear" hidden>Remove photo</button>
+  </div>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2">2. Body and goals</h2>
+  <div class="f" data-f="experience">
+    <span class="lab req" id="l-wheel">Training experience</span>
+    <p class="hint">Scroll, click, or use the up and down arrow keys.</p>
+    <div class="wheelbox"><div class="wheel" id="wheel" role="listbox" tabindex="0" aria-labelledby="l-wheel"></div></div>
+  </div>
+  <div class="f" data-f="height">
+    <label class="lab req" for="height">Height</label>
+    <p class="hint">Drag the marker or use the arrow keys.</p>
+    <output class="big" id="heightout" for="height">Not set</output>
+    <div class="ruler"><svg id="ticks" viewBox="0 0 800 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <input id="height" type="range" min="130" max="210" value="170"></div>
+  </div>
+  <div class="f" data-f="weight">
+    <label class="lab req" for="weight">Weight</label>
+    <div class="row">
+      <input id="weight" type="number" inputmode="decimal" step="0.1" style="width:140px">
+      <div class="row" role="radiogroup" aria-label="Weight unit" id="units">
+        <button type="button" role="radio" aria-checked="true" data-u="kg">kg</button>
+        <button type="button" role="radio" aria-checked="false" data-u="lb">lb</button>
+      </div>
+    </div>
+  </div>
+  <div class="f" data-f="focus" role="group" aria-labelledby="l-body">
+    <span class="lab req" id="l-body">Focus areas</span>
+    <p class="hint">Select the areas you want to work on. Tab to an area and press Space.</p>
+    <svg id="body" viewBox="0 0 220 330"></svg>
+    <p class="hint" id="focusout" aria-live="polite">None selected</p>
+  </div>
+  <div class="f" data-f="effort" role="group" aria-labelledby="l-pad">
+    <span class="lab req" id="l-pad">Intensity and session length</span>
+    <p class="hint">Tap or drag on the pad, or use the two sliders below it.</p>
+    <div class="pad" id="pad" aria-hidden="true"><em style="left:6px;top:4px">Harder</em><em style="right:6px;bottom:4px">Longer</em><b id="dot"></b></div>
+    <label for="intensity">Intensity: <output id="iout">not set</output></label>
+    <input id="intensity" type="range" min="1" max="10" value="5">
+    <label for="duration">Session length: <output id="dout">not set</output></label>
+    <input id="duration" type="range" min="20" max="120" step="5" value="60">
+  </div>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3">3. Schedule</h2>
+  <div class="f" data-f="trial" role="group" aria-labelledby="l-cal">
+    <span class="lab req" id="l-cal">Trial period</span>
+    <p class="hint">Pick a start date, then an end date. Arrow keys move between days.</p>
+    <div class="calhead"><button type="button" id="prev" aria-label="Previous month">&lsaquo;</button><strong id="month" aria-live="polite"></strong><button type="button" id="next" aria-label="Next month">&rsaquo;</button></div>
+    <div class="cal" id="cal"></div>
+    <p class="hint" id="rangeout" aria-live="polite">No dates selected</p>
+  </div>
+  <div class="f" data-f="slots" role="group" aria-labelledby="l-week">
+    <span class="lab req" id="l-week">Weekly availability</span>
+    <p class="hint">Drag across cells to paint. Keyboard: arrows move, Space toggles, Shift plus arrows paints.</p>
+    <div class="week" id="week"></div>
+    <div class="row" style="margin-top:8px"><button type="button" id="weekclear">Clear grid</button><span class="hint" id="slotout" aria-live="polite">0 slots selected</span></div>
+  </div>
+  <div class="f" data-f="reminder">
+    <label class="lab" for="time">Daily reminder time</label>
+    <p class="hint">Optional. Tap the hour on the clock, then the minutes, or type the time.</p>
+    <div class="clockwrap">
+      <svg id="clock" viewBox="0 0 200 200" aria-hidden="true"></svg>
+      <div>
+        <div class="row" style="margin-bottom:8px"><button type="button" id="mh" aria-pressed="true">Hour</button><button type="button" id="mm" aria-pressed="false">Minutes</button><button type="button" id="ampm" aria-label="Switch between AM and PM">AM</button></div>
+        <input id="time" type="time">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4">4. Studio</h2>
+  <div class="f" data-f="city"><label class="lab req" for="city">City</label><select id="city"><option value="">Choose a city</option></select></div>
+  <div class="f" data-f="branch"><label class="lab req" for="branch">Branch</label><select id="branch" disabled><option value="">Choose a city first</option></select></div>
+  <div class="f" data-f="seat">
+    <span class="lab req" id="l-seat">Favourite spin bike</span>
+    <p class="hint">Crossed-out bikes are taken.</p>
+    <div class="front">Instructor</div>
+    <div class="studio" id="studio" role="radiogroup" aria-labelledby="l-seat"></div>
+  </div>
+  <div class="f" data-f="colour">
+    <span class="lab" id="l-col">Towel colour</span>
+    <div class="sw" id="swatches" role="radiogroup" aria-labelledby="l-col"></div>
+    <p class="hint" id="colout" aria-live="polite">No colour chosen</p>
+  </div>
+  <div class="f ac" data-f="address">
+    <label class="lab" for="address">Pick-up point for welcome kit</label>
+    <p class="hint">Optional. Type part of a street, for example "Maple". All addresses are fictional.</p>
+    <input id="address" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="aclist">
+    <ul id="aclist" role="listbox" aria-label="Address suggestions" hidden></ul>
+  </div>
+  <div class="f" data-f="location">
+    <span class="lab">Your location</span>
+    <p class="hint">Optional. Your browser will ask first. Coordinates are rounded.</p>
+    <div class="row"><button type="button" id="locate">Use my location</button><button type="button" id="locclear" hidden>Remove</button></div>
+    <p class="hint" id="locout" aria-live="polite">Not shared</p>
+  </div>
+</section>
+
+<section aria-labelledby="s5">
+  <h2 id="s5">5. Finish</h2>
+  <div class="f" data-f="pattern" role="group" aria-labelledby="l-lock">
+    <span class="lab" id="l-lock">Your signature move</span>
+    <p class="hint">Optional and just for fun, not a password. Draw a path through the dots, or Tab to a dot and press Enter.</p>
+    <svg id="lock" viewBox="0 0 240 240"><polyline id="path"></polyline></svg>
+    <div class="row" style="margin-top:8px"><button type="button" id="lockclear">Clear path</button><span class="hint" id="lockout" aria-live="polite">No path drawn</span></div>
+  </div>
+  <div class="f" data-f="consent">
+    <span class="lab req" id="l-slide">Agree to the studio house rules</span>
+    <p class="hint">Be kind, wipe down equipment, and rack your weights. Slide the handle to the end, or focus it and press End.</p>
+    <div class="slide" id="slide"><span id="slidetext" aria-hidden="true">Slide to agree</span>
+      <div id="handle" role="slider" tabindex="0" aria-labelledby="l-slide" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Not agreed">&raquo;</div></div>
+  </div>
+</section>
+
+<p class="err" id="summary" role="alert"></p>
+<button type="submit" class="go">Submit profile</button>
+</form>
+
+<section id="done" hidden tabindex="-1" aria-labelledby="thanks">
+  <h2 id="thanks">Thank you</h2>
+  <p>Your profile is complete. This is a demo: <strong>nothing was sent anywhere</strong> and nothing was saved. Download a copy of your answers if you want one.</p>
+  <div class="row" style="justify-content:center"><button type="button" class="go" id="download">Download JSON</button><button type="button" id="again">Start again</button></div>
+  <details style="margin-top:14px"><summary>View the JSON</summary><textarea id="json" readonly aria-label="Your answers as JSON"></textarea></details>
+</section>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},text)=>{const n=document.createElement(tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(text!=null)n.textContent=text;return n};
+const svg=(tag,attrs={},parent)=>{const n=document.createElementNS(NS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n};
+const KEYS=['avatar','phone','code','photo','experience','height','weight','focus','effort','trial','slots','reminder','city','branch','seat','colour','address','location','pattern','consent'];
+const data={};
+KEYS.forEach(k=>data[k]=null);
+const filled=v=>v!==null&&v!==''&&!(Array.isArray(v)&&!v.length);
+
+function set(key,value){
+  data[key]=value;
+  const n=KEYS.filter(k=>filled(data[k])).length;
+  $('prog').firstElementChild.style.width=(n/KEYS.length*100)+'%';
+  $('prog').setAttribute('aria-valuenow',n);
+  $('progtext').textContent=n+' of '+KEYS.length+' answered';
+  if(box(key).classList.contains('bad')&&!check(key))showError(key,'');
+}
+const box=key=>document.querySelector('[data-f="'+key+'"]');
+
+/* Radio groups: click or arrow keys */
+function radios(group,onPick){
+  const all=()=>[...group.querySelectorAll('[role=radio]:not(:disabled)')];
+  const pick=b=>{all().forEach(x=>{x.setAttribute('aria-checked',x===b);x.tabIndex=x===b?0:-1});onPick(b)};
+  group.addEventListener('click',e=>{const b=e.target.closest('[role=radio]');if(b&&!b.disabled)pick(b)});
+  group.addEventListener('keydown',e=>{
+    const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+    const list=all(),i=list.indexOf(e.target);
+    if(!step||i<0)return;
+    e.preventDefault();
+    const b=list[(i+step+list.length)%list.length];b.focus();pick(b);
+  });
+  const list=all(),cur=list.find(x=>x.getAttribute('aria-checked')==='true')||list[0];
+  list.forEach(x=>x.tabIndex=x===cur?0:-1);
+}
+
+/* Avatar cards */
+[['Sprinter','M8 34 20 22l-4-8 12-2 4 8 6 2M20 22l8 6-4 10'],
+ ['Lifter','M4 14h36M8 8v12M36 8v12M22 14v12l-8 12M22 26l8 12'],
+ ['Yogi','M22 14v14M8 20l14 4 14-4M8 38c8-10 20-10 28 0'],
+ ['Rider','M10 38a7 7 0 1 0 .1 0M34 38a7 7 0 1 0 .1 0M10 31l10-12h10l4 12M20 19l4 12H10']
+].forEach(([name,d])=>{
+  const b=el('button',{type:'button',role:'radio','aria-checked':'false'});
+  const s=svg('svg',{viewBox:'0 0 44 48','aria-hidden':'true',fill:'none',stroke:'currentColor','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},b);
+  svg('path',{d},s);svg('circle',{cx:22,cy:6,r:4},s);
+  b.append(name);$('avatars').appendChild(b);
+});
+radios($('avatars'),b=>set('avatar',b.textContent));
+
+/* Masked phone */
+$('phone').addEventListener('input',e=>{
+  const d=e.target.value.replace(/\D/g,'').slice(0,10);
+  let out=d;
+  if(d.length>6)out='('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6);
+  else if(d.length>3)out='('+d.slice(0,3)+') '+d.slice(3);
+  e.target.value=out;set('phone',out);
+});
+
+/* Six-box code */
+const boxes=[];
+for(let i=0;i<6;i++){
+  const inp=el('input',{type:'text',inputmode:'numeric',maxlength:'6',autocomplete:'off','aria-label':'Digit '+(i+1)+' of 6'});
+  boxes.push(inp);$('otp').appendChild(inp);
+  const spread=text=>{
+    const d=text.replace(/\D/g,'');
+    if(!d){inp.value='';}
+    else if(d.length===1){inp.value=d;if(boxes[i+1])boxes[i+1].focus();}
+    else{const start=d.length===6?0:i;[...d].forEach((c,j)=>{if(boxes[start+j])boxes[start+j].value=c});boxes[Math.min(start+d.length,5)].focus();}
+    set('code',boxes.map(b=>b.value).join(''));
+  };
+  inp.addEventListener('input',()=>spread(inp.value));
+  inp.addEventListener('focus',()=>inp.select());
+  inp.addEventListener('paste',e=>{e.preventDefault();spread(e.clipboardData.getData('text'))});
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Backspace'&&!inp.value&&i){e.preventDefault();boxes[i-1].value='';boxes[i-1].focus();set('code',boxes.map(b=>b.value).join(''));}
+    if(e.key==='ArrowLeft'&&i){e.preventDefault();boxes[i-1].focus();}
+    if(e.key==='ArrowRight'&&i<5){e.preventDefault();boxes[i+1].focus();}
+  });
+}
+
+/* Photo */
+$('photo').addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(!file){clearPhoto();return}
+  if(!file.type.startsWith('image/')){clearPhoto();showError('photo','Please choose an image file.');return}
+  showError('photo','');
+  const r=new FileReader();
+  r.onload=()=>{$('preview').src=r.result;$('preview').hidden=false;$('photoclear').hidden=false};
+  r.readAsDataURL(file);
+  set('photo',{name:file.name,type:file.type,bytes:file.size});
+});
+function clearPhoto(){$('photo').value='';$('preview').hidden=true;$('preview').removeAttribute('src');$('photoclear').hidden=true;set('photo',null)}
+$('photoclear').addEventListener('click',clearPhoto);
+
+/* Scroll wheel */
+const levels=['Brand new','Under 6 months','6 to 12 months','1 to 2 years','2 to 3 years','3 to 5 years','5 to 10 years','Over 10 years'];
+const wheel=$('wheel');
+let wi=-1;
+levels.forEach((t,i)=>wheel.appendChild(el('div',{role:'option',id:'w'+i,'aria-selected':'false'},t)));
+function wheelPick(i,scroll){
+  i=Math.max(0,Math.min(levels.length-1,i));wi=i;
+  [...wheel.children].forEach((c,j)=>c.setAttribute('aria-selected',j===i));
+  wheel.setAttribute('aria-activedescendant','w'+i);
+  if(scroll)wheel.scrollTop=i*40;
+  set('experience',levels[i]);
+}
+wheel.addEventListener('scroll',()=>wheelPick(Math.round(wheel.scrollTop/40),false));
+wheel.addEventListener('click',e=>{const i=[...wheel.children].indexOf(e.target);if(i>=0)wheelPick(i,true)});
+wheel.addEventListener('keydown',e=>{
+  const cur=Math.max(wi,0);
+  const to={ArrowDown:wi<0?0:cur+1,ArrowUp:cur-1,Home:0,End:levels.length-1,Enter:cur,' ':cur}[e.key];
+  if(to===undefined)return;
+  e.preventDefault();wheelPick(to,true);
+});
+
+/* Height ruler */
+for(let i=0;i<=80;i++)svg('line',{x1:i*10,x2:i*10,y1:0,y2:i%10?10:24,stroke:'#a3ad9b','stroke-width':i%10?1:2,'vector-effect':'non-scaling-stroke'},$('ticks'));
+function heightSet(){
+  const cm=+$('height').value,inches=Math.round(cm/2.54);
+  const text=cm+' cm ('+Math.floor(inches/12)+' ft '+(inches%12)+' in)';
+  $('heightout').textContent=text;$('height').setAttribute('aria-valuetext',text);set('height',cm);
+}
+['input','change','pointerup'].forEach(t=>$('height').addEventListener(t,heightSet));
+
+/* Weight with unit toggle */
+let unit='kg';
+const weightSet=()=>set('weight',$('weight').value===''?null:{value:+$('weight').value,unit});
+$('weight').addEventListener('input',weightSet);
+radios($('units'),b=>{
+  const u=b.dataset.u;
+  if(u===unit)return;
+  const v=$('weight').value;
+  if(v!=='')$('weight').value=Math.round((u==='lb'?v*2.20462:v/2.20462)*10)/10;
+  unit=u;weightSet();
+});
+
+/* Body map */
+const body=$('body'),areas=new Set();
+[['Neck and shoulders','M62 62Q110 40 158 62L156 82H64Z'],
+ ['Chest','M70 84H150V120H70Z'],
+ ['Core','M76 122H144V166H76Z'],
+ ['Arms','M62 86L48 90 28 180 46 184 68 112ZM158 86L172 90 192 180 174 184 152 112Z'],
+ ['Hips and glutes','M74 168H146L150 200H70Z'],
+ ['Thighs','M70 202H107L103 256H77ZM113 202H150L143 256H117Z'],
+ ['Calves and feet','M77 258H103L100 316H80ZM117 258H143L140 316H120Z']
+].forEach(([name,d])=>{
+  const p=svg('path',{d,role:'button',tabindex:0,'aria-label':name,'aria-pressed':'false'},body);
+  svg('title',{},p).textContent=name;
+  const toggle=()=>{
+    areas.has(name)?areas.delete(name):areas.add(name);
+    p.setAttribute('aria-pressed',areas.has(name));
+    $('focusout').textContent=areas.size?[...areas].join(', '):'None selected';
+    set('focus',[...areas]);
+  };
+  p.addEventListener('click',toggle);
+  p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+});
+svg('circle',{cx:110,cy:30,r:20,fill:'#38432f'},body);
+
+/* XY pad */
+function effortShow(){
+  const i=+$('intensity').value,d=+$('duration').value;
+  $('iout').textContent=i+' of 10';$('dout').textContent=d+' minutes';
+  $('dot').style.left=((d-20)/100*100)+'%';$('dot').style.top=(100-(i-1)/9*100)+'%';
+  set('effort',{intensity:i,minutes:d});
+}
+$('intensity').addEventListener('input',effortShow);
+$('duration').addEventListener('input',effortShow);
+function drag(node,move,end){
+  node.addEventListener('pointerdown',e=>{
+    if(e.button)return;
+    e.preventDefault();node.setPointerCapture(e.pointerId);move(e,true);
+    const m=ev=>move(ev,false);
+    const up=ev=>{node.removeEventListener('pointermove',m);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up);if(end)end(ev)};
+    node.addEventListener('pointermove',m);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up);
+  });
+}
+const clamp=v=>Math.max(0,Math.min(1,v));
+drag($('pad'),e=>{
+  const r=$('pad').getBoundingClientRect();
+  $('duration').value=20+Math.round(clamp((e.clientX-r.left)/r.width)*20)*5;
+  $('intensity').value=1+Math.round((1-clamp((e.clientY-r.top)/r.height))*9);
+  effortShow();
+});
+
+/* Calendar range */
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const today=new Date();today.setHours(12,0,0,0);
+let view=new Date(today.getFullYear(),today.getMonth(),1,12),start=null,end=null,cursor=iso(today);
+function drawCal(){
+  const cal=$('cal');cal.textContent='';
+  $('month').textContent=view.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  $('prev').disabled=view.getFullYear()===today.getFullYear()&&view.getMonth()===today.getMonth();
+  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d=>cal.appendChild(el('span',{'aria-hidden':'true'},d)));
+  for(let i=0;i<(view.getDay()+6)%7;i++)cal.appendChild(el('span'));
+  const days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  const inView=cursor.slice(0,7)===iso(view).slice(0,7)&&cursor>=iso(today);
+  const focusable=inView?cursor:iso(view)<iso(today)?iso(today):iso(view);
+  for(let n=1;n<=days;n++){
+    const s=iso(new Date(view.getFullYear(),view.getMonth(),n,12));
+    const b=el('button',{type:'button','data-d':s,'aria-label':nice(s),'aria-pressed':s===start||s===end,tabindex:s===focusable?0:-1},n);
+    if(start&&end&&s>start&&s<end){b.className='mid';b.setAttribute('aria-label',nice(s)+', in range')}
+    b.disabled=s<iso(today);
+    cal.appendChild(b);
+  }
+}
+$('cal').addEventListener('click',e=>{
+  const s=e.target.dataset.d;if(!s)return;
+  if(!start||end||s<start){start=s;end=null}else end=s;
+  cursor=s;drawCal();$('cal').querySelector('[data-d="'+s+'"]').focus();
+  $('rangeout').textContent=end?nice(start)+' to '+nice(end):'Start: '+nice(start)+'. Now pick an end date.';
+  set('trial',end?{from:start,to:end}:null);
+});
+$('cal').addEventListener('keydown',e=>{
+  const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+  if(!step||!e.target.dataset.d)return;
+  e.preventDefault();
+  const d=new Date(e.target.dataset.d+'T12:00');d.setDate(d.getDate()+step);
+  if(iso(d)<iso(today))return;
+  cursor=iso(d);view=new Date(d.getFullYear(),d.getMonth(),1,12);drawCal();
+  $('cal').querySelector('[data-d="'+cursor+'"]').focus();
+});
+$('prev').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);drawCal()});
+$('next').addEventListener('click',()=>{view.setMonth(view.getMonth()+1);drawCal()});
+drawCal();
+
+/* Weekly grid */
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const hours=['06:00','08:00','10:00','12:00','14:00','16:00','18:00','20:00'];
+const week=$('week'),cells=[];
+week.appendChild(el('span'));
+days.forEach(d=>week.appendChild(el('span',{'aria-hidden':'true'},d.slice(0,2))));
+hours.forEach((h,r)=>{
+  week.appendChild(el('span',{'aria-hidden':'true'},h));
+  cells.push(days.map((d,c)=>{
+    const b=el('button',{type:'button','aria-label':d+' at '+h,'aria-pressed':'false','data-r':r,'data-c':c,tabindex:r||c?-1:0});
+    week.appendChild(b);return b;
+  }));
+});
+function paint(b,on){
+  b.setAttribute('aria-pressed',on);
+  const picked=[];
+  cells.forEach((row,r)=>row.forEach((x,c)=>{if(x.getAttribute('aria-pressed')==='true')picked.push(days[c]+' '+hours[r])}));
+  $('slotout').textContent=picked.length+(picked.length===1?' slot':' slots')+' selected';
+  set('slots',picked);
+}
+let brush=true;
+drag(week,(e,first)=>{
+  const hit=document.elementFromPoint(e.clientX,e.clientY);
+  const b=hit&&hit.closest('.week button');
+  if(!b)return;
+  if(first){brush=b.getAttribute('aria-pressed')!=='true';b.focus()}
+  paint(b,brush);
+});
+/* Pointer input is handled above; detail 0 means the click came from the keyboard or assistive technology. */
+week.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)paint(b,b.getAttribute('aria-pressed')!=='true')});
+week.addEventListener('keydown',e=>{
+  const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  const b=e.target;
+  if(!m||!b.dataset.r)return;
+  e.preventDefault();
+  const next=(cells[+b.dataset.r+m[0]]||[])[+b.dataset.c+m[1]];
+  if(!next)return;
+  if(e.shiftKey){const on=b.getAttribute('aria-pressed')==='true';paint(next,on)}
+  b.tabIndex=-1;next.tabIndex=0;next.focus();
+});
+$('weekclear').addEventListener('click',()=>cells.flat().forEach(b=>paint(b,false)));
+
+/* Clock face */
+const clock=$('clock');
+let mode='h',hour=7,minute=0,pm=false;
+function drawClock(){
+  clock.textContent='';
+  svg('circle',{cx:100,cy:100,r:97,fill:'#10140f',stroke:'#333d2f'},clock);
+  const a=(mode==='h'?hour%12*30:minute*6)*Math.PI/180;
+  const x=100+Math.sin(a)*75,y=100-Math.cos(a)*75;
+  svg('line',{x1:100,y1:100,x2:x,y2:y,stroke:'#c6f432','stroke-width':3},clock);
+  svg('circle',{cx:x,cy:y,r:15,fill:'#c6f432'},clock);
+  svg('circle',{cx:100,cy:100,r:4,fill:'#c6f432'},clock);
+  for(let i=0;i<12;i++){
+    const r=i*30*Math.PI/180,n=mode==='h'?(i||12):i*5;
+    const on=mode==='h'?hour%12===i:minute===i*5;
+    svg('text',{x:100+Math.sin(r)*75,y:105-Math.cos(r)*75,'text-anchor':'middle',fill:on?'#141a05':'#eef3e8','font-size':14},clock).textContent=mode==='m'?String(n).padStart(2,'0'):n;
+  }
+  $('mh').setAttribute('aria-pressed',mode==='h');$('mm').setAttribute('aria-pressed',mode==='m');
+  $('ampm').textContent=pm?'PM':'AM';
+}
+function clockCommit(){
+  const t=String(hour%12+(pm?12:0)).padStart(2,'0')+':'+String(minute).padStart(2,'0');
+  $('time').value=t;set('reminder',t);
+}
+drag(clock,e=>{
+  const r=clock.getBoundingClientRect();
+  let a=Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;
+  a=(a+360)%360;
+  if(mode==='h')hour=Math.round(a/30)%12||12;else minute=Math.round(a/6)%60;
+  drawClock();clockCommit();
+},()=>{if(mode==='h'){mode='m';drawClock()}});
+$('mh').addEventListener('click',()=>{mode='h';drawClock()});
+$('mm').addEventListener('click',()=>{mode='m';drawClock()});
+$('ampm').addEventListener('click',()=>{pm=!pm;drawClock();clockCommit()});
+$('time').addEventListener('input',e=>{
+  const v=e.target.value;
+  if(!v){set('reminder',null);return}
+  const [h,m]=v.split(':').map(Number);
+  pm=h>=12;hour=h%12||12;minute=m;drawClock();set('reminder',v);
+});
+drawClock();
+
+/* Cascading city and branch */
+const places={'Harbourton':['Quayside','Old Mill','North Pier'],'Elm Valley':['Orchard Row','Station Yard'],'Brightwater':['Lakeside','Market Hall','Foundry']};
+Object.keys(places).forEach(c=>$('city').appendChild(el('option',{value:c},c)));
+$('city').addEventListener('change',e=>{
+  const b=$('branch'),list=places[e.target.value];
+  b.textContent='';
+  b.appendChild(el('option',{value:''},list?'Choose a branch':'Choose a city first'));
+  (list||[]).forEach(n=>b.appendChild(el('option',{value:n},n)));
+  b.disabled=!list;
+  set('city',e.target.value);set('branch',null);
+});
+$('branch').addEventListener('change',e=>set('branch',e.target.value));
+
+/* Bike picker */
+const taken=[2,4,9,11,17];
+for(let i=1;i<=20;i++){
+  const b=el('button',{type:'button',role:'radio','aria-checked':'false','aria-label':'Bike '+i+(taken.includes(i)?', taken':'')},i);
+  b.disabled=taken.includes(i);$('studio').appendChild(b);
+}
+radios($('studio'),b=>set('seat',+b.textContent));
+
+/* Colour swatches */
+[['Lime','#c6f432'],['Coral','#ff7a66'],['Sky','#63c7ff'],['Violet','#b39bff'],['Sand','#e8d3a2'],['White','#ffffff']].forEach(([n,c])=>{
+  const b=el('button',{type:'button',role:'radio','aria-checked':'false','aria-label':n,title:n});
+  b.style.background=c;$('swatches').appendChild(b);
+});
+radios($('swatches'),b=>{
+  [...$('swatches').children].forEach(x=>x.textContent=x===b?'✓':'');
+  $('colout').textContent=b.title+' selected';set('colour',b.title);
+});
+
+/* Address autocomplete */
+const streets=['12 Maple Street, Harbourton','48 Maple Court, Elm Valley','3 Cedar Lane, Brightwater','27 Juniper Road, Harbourton','5 Willow Walk, Elm Valley','91 Foundry Avenue, Brightwater','14 Orchard Row, Elm Valley','60 Quayside Parade, Harbourton','8 Lakeside Drive, Brightwater','33 Birch Close, Harbourton'];
+const addr=$('address'),list=$('aclist');
+let active=-1;
+function closeList(){list.hidden=true;addr.setAttribute('aria-expanded','false');addr.removeAttribute('aria-activedescendant');active=-1}
+function choose(text){addr.value=text;set('address',text);closeList()}
+addr.addEventListener('input',()=>{
+  const q=addr.value.trim().toLowerCase();
+  set('address',addr.value.trim());
+  list.textContent='';active=-1;addr.removeAttribute('aria-activedescendant');
+  const hits=q?streets.filter(s=>s.toLowerCase().includes(q)).slice(0,5):[];
+  hits.forEach((s,i)=>list.appendChild(el('li',{role:'option',id:'ac'+i,'aria-selected':'false'},s)));
+  list.hidden=!hits.length;addr.setAttribute('aria-expanded',!!hits.length);
+});
+addr.addEventListener('keydown',e=>{
+  if(list.hidden)return;
+  const items=[...list.children];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    active=e.key==='ArrowDown'?(active+1)%items.length:(active<=0?items.length:active)-1;
+    items.forEach((x,i)=>x.setAttribute('aria-selected',i===active));
+    addr.setAttribute('aria-activedescendant','ac'+active);
+  }else if(e.key==='Enter'){e.preventDefault();if(active>=0)choose(items[active].textContent);else closeList()}
+  else if(e.key==='Escape'){e.preventDefault();closeList()}
+});
+list.addEventListener('pointerdown',e=>e.preventDefault());
+list.addEventListener('click',e=>{if(e.target.matches('li'))choose(e.target.textContent)});
+addr.addEventListener('blur',closeList);
+
+/* Location, only on click */
+let locRequest=0;
+$('locate').addEventListener('click',()=>{
+  const out=$('locout');
+  if(!navigator.geolocation){out.textContent='Location is not available in this browser.';return}
+  const mine=++locRequest;
+  out.textContent='Waiting for permission…';$('locate').disabled=true;
+  navigator.geolocation.getCurrentPosition(p=>{
+    if(mine!==locRequest)return;
+    const v={latitude:+p.coords.latitude.toFixed(2),longitude:+p.coords.longitude.toFixed(2)};
+    out.textContent='Added: '+v.latitude+', '+v.longitude;
+    $('locate').disabled=false;$('locclear').hidden=false;set('location',v);
+  },err=>{
+    if(mine!==locRequest)return;
+    out.textContent=err.code===1?'Permission was declined or is blocked here. That is fine, this field is optional.':'Your location could not be found. You can try again or skip this.';
+    $('locate').disabled=false;
+  },{timeout:10000});
+});
+$('locclear').addEventListener('click',()=>{locRequest++;set('location',null);$('locout').textContent='Not shared';$('locclear').hidden=true});
+
+/* Pattern path */
+const lock=$('lock'),dots=[];
+let path=[];
+const pos=i=>[40+(i%3)*80,40+Math.floor(i/3)*80];
+const dotName=['top left','top middle','top right','middle left','centre','middle right','bottom left','bottom middle','bottom right'];
+function drawLock(){
+  $('path').setAttribute('points',path.map(i=>pos(i).join(',')).join(' '));
+  dots.forEach((g,i)=>g.setAttribute('aria-pressed',path.includes(i)));
+  $('lockout').textContent=path.length?'Path: '+path.map(i=>i+1).join(' - '):'No path drawn';
+  set('pattern',path.length>1?path.map(i=>i+1):null);
+}
+const addDot=i=>{if(!path.includes(i)){path.push(i);drawLock()}};
+for(let i=0;i<9;i++){
+  const [x,y]=pos(i);
+  const g=svg('g',{role:'button',tabindex:0,'aria-label':'Dot '+(i+1)+', '+dotName[i],'aria-pressed':'false'},lock);
+  svg('circle',{cx:x,cy:y,r:16},g);
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();addDot(i)}});
+  g.addEventListener('click',e=>{if(e.detail===0)addDot(i)});
+  dots.push(g);
+}
+drag(lock,(e,first)=>{
+  if(first){path=[];drawLock()}
+  const r=lock.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*240,y=(e.clientY-r.top)/r.height*240;
+  for(let i=0;i<9;i++){const [a,b]=pos(i);if(Math.hypot(x-a,y-b)<28)addDot(i)}
+});
+$('lockclear').addEventListener('click',()=>{path=[];drawLock()});
+
+/* Slide to confirm */
+const handle=$('handle'),slide=$('slide');
+let amount=0;
+function slideTo(v){
+  amount=Math.max(0,Math.min(100,v));
+  const done=amount===100;
+  handle.style.left='calc(3px + '+amount/100+' * (100% - 52px))';
+  handle.setAttribute('aria-valuenow',Math.round(amount));
+  handle.setAttribute('aria-valuetext',done?'Agreed':'Not agreed');
+  handle.textContent=done?'✓':'»';
+  $('slidetext').textContent=done?'Agreed':'Slide to agree';
+  set('consent',done?true:null);
+}
+let grabX=0,grabAmount=0;
+drag(handle,(e,first)=>{
+  if(first){grabX=e.clientX;grabAmount=amount;handle.focus();return}
+  const v=grabAmount+(e.clientX-grabX)/(slide.clientWidth-52)*100;
+  slideTo(v>95?100:v);
+},()=>{if(amount<100)slideTo(0)});
+handle.addEventListener('keydown',e=>{
+  const v={ArrowRight:amount+25,ArrowUp:amount+25,ArrowLeft:amount-25,ArrowDown:amount-25,Home:0,End:100}[e.key];
+  if(v===undefined)return;
+  e.preventDefault();slideTo(v);
+});
+
+/* Validation and submit */
+const rules={
+  avatar:v=>v?'':'Please choose an avatar.',
+  phone:v=>v&&v.replace(/\D/g,'').length===10?'':'Please enter a 10-digit phone number.',
+  code:v=>v==='246810'?'':'Please enter the demo code 246810.',
+  experience:v=>v?'':'Please pick your experience level.',
+  height:v=>v?'':'Please set your height (move or tap the marker).',
+  weight:v=>{if(!v)return 'Please enter your weight.';const kg=v.unit==='kg'?v.value:v.value/2.20462;return kg>=29.9&&kg<=250.1?'':'Please enter a weight from 30 to 250 kg (66 to 551 lb).'},
+  focus:v=>v&&v.length?'':'Please select at least one focus area.',
+  effort:v=>v?'':'Please set your intensity and session length.',
+  trial:v=>v?'':'Please pick both a start date and an end date.',
+  slots:v=>v&&v.length?'':'Please select at least one time slot.',
+  city:v=>v?'':'Please choose a city.',
+  branch:v=>v?'':'Please choose a branch.',
+  seat:v=>v?'':'Please choose a bike.',
+  consent:v=>v?'':'Please slide to agree to the house rules.'
+};
+const check=k=>rules[k]?rules[k](data[k]):'';
+function showError(key,msg){
+  const f=box(key);
+  let p=f.querySelector('.err');
+  if(!p){p=el('p',{class:'err',id:'err-'+key,role:'alert'});f.appendChild(p)}
+  p.textContent=msg;p.hidden=!msg;f.classList.toggle('bad',!!msg);
+  f.querySelectorAll('input,select,[role=radiogroup],[role=listbox],[role=slider]').forEach(c=>{
+    if(msg){c.setAttribute('aria-invalid','true');c.setAttribute('aria-describedby',p.id)}
+    else{c.removeAttribute('aria-invalid');c.removeAttribute('aria-describedby')}
+  });
+}
+let json='';
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  let first=null,count=0;
+  Object.keys(rules).forEach(k=>{const m=check(k);showError(k,m);if(m){count++}});
+  first=document.querySelector('.f.bad');
+  $('summary').textContent=count?count+(count===1?' field needs':' fields need')+' your attention.':'';
+  if(first){
+    first.scrollIntoView({block:'start'});
+    const t=first.querySelector('input,select,[tabindex="0"],button:not(:disabled)');
+    if(t)t.focus({preventScroll:true});
+    return;
+  }
+  json=JSON.stringify(data,null,2);
+  $('json').value=json;
+  $('form').hidden=true;$('done').hidden=false;
+  window.scrollTo(0,0);$('done').focus();
+});
+$('download').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const a=el('a',{href:url,download:'kinetic-loft-profile.json'});
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('again').addEventListener('click',()=>{location.reload()});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survey Hub</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f5f7;color:#17202a}
+header{background:#17202a;color:#fff;padding:10px 12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:1.1rem;margin:0}
+.actions{display:flex;gap:8px}
+.actions>*{font:inherit;font-size:.85rem;color:#fff;background:#2c3a49;border:0;border-radius:8px;padding:6px 12px;text-decoration:none;cursor:pointer}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#c8d1db;text-decoration:none;padding:9px 13px;border-radius:9px 9px 0 0;white-space:nowrap}
+nav a[aria-current]{background:#f4f5f7;color:#17202a;font-weight:700}
+main{flex:1;min-height:0;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#home{height:100%;overflow:auto;padding:20px 16px}
+#home ul{list-style:none;margin:0 auto;padding:0;max-width:960px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+#home li{background:#fff;border:1px solid #dde2e8;border-radius:12px;padding:16px;min-width:0}
+#home h2{font-size:1rem;margin:0 0 4px}
+#home p{margin:0 0 10px;color:#5b6775}
+#home a{color:#0b62d6;overflow-wrap:anywhere}
+#home code{display:block;font-size:.8rem;margin-bottom:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Survey Hub</h1>
+    <div class="actions" id="actions" hidden>
+      <button type="button" id="copy">Copy link</button>
+      <a id="open" target="_blank" rel="noopener">Open full page ↗</a>
+    </div>
+  </div>
+  <nav id="tabs" aria-label="Surveys"></nav>
+</header>
+<main>
+  <div id="home"><ul id="list"></ul></div>
+</main>
+<script>
+const FORMS = [
+  ["travel-journey","Travel","20-step travel company feedback."],
+  ["trip-agency","Trip agency","20-step travel agency feedback, no captcha."],
+  ["micflow-app","MicFlow","Multi-step MicFlow feedback."],
+  ["micflow-whisper","MicFlow Whisper","Survey with captchas and answer-quality checks."],
+  ["captcha-demo","Captcha demo","Survey showing five captcha types."],
+  ["event-feedback","Event","Conference feedback using standard browser inputs."],
+  ["restaurant-visit","Restaurant","Dining feedback using ratings and sliders."],
+  ["fitness-profile","Fitness","Studio sign-up using pickers, maps and grids."],
+  ["product-research","Product research","User research using drag, draw, voice and upload inputs."]
+];
+const $ = id => document.getElementById(id);
+const url = slug => new URL(slug + "/", location.href.split("#")[0]).href;
+
+$("tabs").innerHTML = `<a href="#" data-slug="">All links</a>` +
+  FORMS.map(([s,n]) => `<a href="#${s}" data-slug="${s}">${n}</a>`).join("");
+$("list").innerHTML = FORMS.map(([s,n,d]) =>
+  `<li><h2>${n}</h2><p>${d}</p><code>/${s}/</code><a href="#${s}">Open in tab</a> · <a href="${url(s)}" target="_blank" rel="noopener">Direct link ↗</a></li>`).join("");
+
+// Frames are kept once opened, so switching tabs does not lose typed answers.
+const frames = {};
+function show(){
+  const slug = location.hash.slice(1);
+  const form = FORMS.find(f => f[0] === slug);
+  const key = form ? slug : "";
+  if(form && !frames[key]){
+    const f = frames[key] = document.createElement("iframe");
+    f.title = form[1] + " survey";
+    f.allow = "camera; microphone; geolocation; clipboard-write";
+    f.src = url(key);
+    document.querySelector("main").append(f);
+  }
+  for(const [s,f] of Object.entries(frames)) f.hidden = s !== key;
+  $("home").hidden = !!form;
+  $("actions").hidden = !form;
+  if(form) $("open").href = url(key);
+  document.querySelectorAll("nav a").forEach(a => {
+    if(a.dataset.slug === key){ a.setAttribute("aria-current","page"); a.scrollIntoView({block:"nearest",inline:"nearest"}); }
+    else a.removeAttribute("aria-current");
+  });
+  document.title = form ? `${form[1]} · Survey Hub` : "Survey Hub";
+}
+$("copy").onclick = async () => {
+  let text = "Copied";
+  try{ await navigator.clipboard.writeText(url(location.hash.slice(1))); }
+  catch{ text = "Copy failed"; }
+  $("copy").textContent = text;
+  setTimeout(() => $("copy").textContent = "Copy link", 1500);
+};
+addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>

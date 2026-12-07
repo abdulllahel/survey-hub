@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel Feedback Survey</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#14282b;--muted:#5c7175;--line:#d5e0de;--accent:#0f766e;--soft:#e2f2ef;--err:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+header p{margin:0;color:var(--accent);font-weight:700}
+header h1{margin:2px 0 16px;font-size:1.6rem}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+#count{color:var(--muted);font-size:.875rem;margin:6px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+h2{margin:0 0 4px;font-size:1.25rem;outline:none}
+.hint{margin:0 0 18px;color:var(--muted)}
+.field{margin-bottom:18px;border:0;padding:0;min-width:0}
+.field>label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{width:100%;font:inherit;color:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:110px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:72px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff}
+:focus-visible{outline:3px solid #5eead4;outline-offset:1px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt span{display:block;padding:9px 14px;border:1px solid var(--line);border-radius:999px;pointer-events:none}
+.opt input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt input:focus-visible+span{outline:3px solid #5eead4}
+.cards .opt{flex:1 1 130px}
+.cards .opt span{border-radius:12px;text-align:center;height:100%}
+.cards b{display:block;font-size:1.8rem}
+.nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.nps .opt span{padding:9px 0;text-align:center;border-radius:8px}
+.stars{display:inline-flex;flex-direction:row-reverse}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label{font-size:2.4rem;color:var(--line);cursor:pointer;padding:0 2px;line-height:1.2}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:#f59e0b}
+.stars input:focus-visible+label{outline:3px solid #5eead4}
+.matrix{width:100%;border-collapse:collapse;font-size:.9rem}
+.matrix th,.matrix td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:center}
+.matrix th:first-child{text-align:left}
+.matrix input{width:20px;height:20px;accent-color:var(--accent)}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switch input{appearance:none;flex:none;width:46px;height:26px;border-radius:26px;background:var(--line);position:relative;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{left:23px}
+.rank{list-style:none;padding:0;margin:0}
+.rank li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.rank li span{flex:1}
+canvas{width:100%;height:150px;border:1px dashed var(--muted);border-radius:10px;touch-action:none;background:#fff;display:block}
+output{font-weight:700;color:var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+button{font:inherit;font-weight:600;border-radius:10px;padding:11px 20px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.small{padding:4px 11px}
+button:disabled{opacity:.4;cursor:default}
+#error{color:var(--err);font-weight:600;min-height:1.5em;margin:0 0 6px}
+dl{margin:0 0 18px}
+dt{color:var(--muted);font-size:.85rem}
+dd{margin:0 0 10px;overflow-wrap:anywhere;white-space:pre-line}
+[hidden]{display:none!important}
+@media(max-width:480px){.card{padding:18px}.nps{grid-template-columns:repeat(6,1fr)}.stars label{font-size:2rem}.matrix{font-size:.8rem}}
+</style>
+</head>
+<body>
+<main>
+  <header><p id="brand"></p><h1>How was your journey?</h1></header>
+  <div class="bar" role="progressbar" aria-label="Survey progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+  <p id="count"></p>
+  <form class="card" id="form" novalidate></form>
+</main>
+<script>
+const COMPANY = "Wanderlane Travel";
+// URL that accepts a JSON POST (Formspree, Google Apps Script, your API). Empty = download only.
+const ENDPOINT = "";
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const star = "<span aria-hidden='true'>★</span>";
+
+/* Field: {n:name, l:label, t:type, o:options, r:required, a:extra attributes} */
+const STEPS = [
+ ["About you","So we can match your answers to your booking.",[
+   {n:"full_name",l:"Full name",t:"text",r:1,a:'autocomplete="name"'}]],
+ ["Contact details","We only use these to follow up on your feedback.",[
+   {n:"email",l:"Email address",t:"email",r:1,a:'autocomplete="email"'},
+   {n:"phone",l:"Phone number (optional)",t:"tel",a:'autocomplete="tel"'}]],
+ ["Where did you go?","Start typing or pick a suggestion.",[
+   {n:"destination",l:"Destination",t:"datalist",r:1,o:["Bali","Bangkok","Cox's Bazar","Dubai","Istanbul","Kathmandu","London","Maldives","Paris","Singapore","Tokyo"]},
+   {n:"booking_ref",l:"Booking reference (optional)",t:"text"}]],
+ ["Travel dates","When were you away?",[
+   {n:"departure",l:"Departure date",t:"date",r:1},
+   {n:"return",l:"Return date",t:"date",r:1}]],
+ ["Your travel party","Who travelled with you?",[
+   {n:"travellers",l:"Number of travellers",t:"number",r:1,a:'min="1" max="50" step="1" inputmode="numeric"'},
+   {n:"trip_type",l:"Trip type",t:"radio",r:1,o:["Solo","Couple","Family","Friends","Business"]}]],
+ ["Booking channel","How did you book with us?",[
+   {n:"channel",l:"I booked through",t:"select",r:1,o:["Website","Mobile app","Phone","Branch visit","Travel agent"]},
+   {n:"booked_month",l:"Month you booked (optional)",t:"month"}]],
+ ["Booking experience","How easy was it to book?",[
+   {n:"booking_rating",l:"Booking rating",t:"stars",r:1}]],
+ ["Overall mood","Pick the face that fits your trip.",[
+   {n:"mood",l:"Overall, the trip was",t:"cards",r:1,o:[["😞","Poor"],["😐","Okay"],["🙂","Good"],["🤩","Amazing"]]}]],
+ ["Flights and transfers","Tell us about getting there.",[
+   {n:"transport",l:"Transport used",t:"checkbox",r:1,o:["Flight","Train","Bus","Cruise","Private car"]},
+   {n:"pickup_time",l:"Arrival pick-up time (optional)",t:"time"}]],
+ ["Accommodation","Rate where you stayed.",[
+   {n:"stay",l:"Your accommodation",t:"matrix",r:1,o:["Cleanliness","Comfort","Location","Staff"]}]],
+ ["Food and dining","How well did we feed you?",[
+   {n:"food_score",l:"Food score (0 to 100)",t:"range",a:'min="0" max="100" step="5" value="50"'},
+   {n:"diet_met",l:"Dietary needs",t:"radio",r:1,o:["Fully met","Partly met","Not met","I had none"]}]],
+ ["Activities","What did you do?",[
+   {n:"activities",l:"Select all that apply",t:"checkbox",o:["City tour","Beach","Hiking","Museums","Shopping","Local food","Water sports","Nightlife"]}]],
+ ["Your tour guide","Skip the rating if you had no guide.",[
+   {n:"had_guide",l:"I had a tour guide",t:"switch"},
+   {n:"guide_rating",l:"Guide rating (optional)",t:"stars"}]],
+ ["Value for money","What did the trip cost, and was it worth it?",[
+   {n:"spend",l:"Approximate total spend in USD (optional)",t:"number",a:'min="0" step="any" inputmode="decimal"'},
+   {n:"value",l:"Value for money",t:"radio",r:1,o:["Poor","Fair","Good","Excellent"]}]],
+ ["What matters most","Use the arrows to put these in order, most important first.",[
+   {n:"priorities",l:"Your priorities",t:"rank",o:["Price","Comfort","Safety","Experiences","Flexibility"]}]],
+ ["Would you recommend us?","0 means not at all likely, 10 means extremely likely.",[
+   {n:"nps",l:"How likely are you to recommend us?",t:"nps",r:1}]],
+ ["Your story","In your own words.",[
+   {n:"highlight",l:"Best moment of the trip",t:"textarea",r:1,a:'maxlength="1000"'},
+   {n:"improve",l:"What should we improve? (optional)",t:"textarea",a:'maxlength="1000"'}]],
+ ["Share a memory","All optional.",[
+   {n:"photo",l:"Upload a photo (only the file name is recorded)",t:"file",a:'accept="image/*"'},
+   {n:"album",l:"Link to an album or review",t:"url",a:'placeholder="https://"'},
+   {n:"trip_color",l:"A colour that sums up your trip",t:"color",a:'value="#0f766e"'}]],
+ ["Stay in touch","Choose what you want to hear from us.",[
+   {n:"newsletter",l:"Email me travel offers",t:"switch"},
+   {n:"callback",l:"Call me about my feedback",t:"switch"},
+   {n:"next_trip",l:"Ideal date for your next trip (optional)",t:"date"}]],
+ ["Review and sign","Check your answers, sign, and send.",[
+   {n:"signature",l:"Signature (draw with mouse or finger, optional)",t:"signature"},
+   {n:"consent",l:"I agree that my answers may be used to improve services",t:"switch",r:1}]]
+];
+
+const form = document.getElementById("form");
+const radios = (f, list, cls) => `<div class="opts ${cls||""}">${list.map(([v,h]) =>
+  `<label class="opt"><input type="${f.t==="checkbox"?"checkbox":"radio"}" name="${f.n}" value="${esc(v)}"><span>${h}</span></label>`).join("")}</div>`;
+
+function control(f){
+  const id = `id="${f.n}" name="${f.n}"`;
+  switch(f.t){
+    case "textarea": return `<textarea ${id} ${f.a||""}></textarea>`;
+    case "select": return `<select ${id}><option value="">Choose one</option>${f.o.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+    case "datalist": return `<input type="text" ${id} list="${f.n}_list" autocomplete="off"><datalist id="${f.n}_list">${f.o.map(o=>`<option value="${esc(o)}">`).join("")}</datalist>`;
+    case "radio": case "checkbox": return radios(f, f.o.map(o=>[o,esc(o)]));
+    case "cards": return radios(f, f.o.map(([e,v])=>[v,`<b aria-hidden="true">${e}</b>${v}`]), "cards");
+    case "nps": return radios(f, [...Array(11).keys()].map(i=>[i,i]), "nps");
+    case "stars": return `<div class="stars">${[5,4,3,2,1].map(i=>`<input type="radio" id="${f.n}${i}" name="${f.n}" value="${i}" aria-label="${i} of 5 stars"><label for="${f.n}${i}">${star}</label>`).join("")}</div>`;
+    case "matrix": {
+      const cols = ["Poor","Fair","Good","Great"];
+      return `<table class="matrix"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>${f.o.map(row=>
+        `<tr><th scope="row">${row}</th>${cols.map(c=>`<td><input type="radio" name="${f.n}:${row}" value="${c}" aria-label="${row}: ${c}"></td>`).join("")}</tr>`).join("")}</table>`;
+    }
+    case "range": return `<input type="range" ${id} ${f.a}><output for="${f.n}">50</output>`;
+    case "rank": return `<ul class="rank">${f.o.map(o=>`<li data-v="${o}"><span>${o}</span><button type="button" class="small" data-move="-1" aria-label="Move ${o} up">↑</button><button type="button" class="small" data-move="1" aria-label="Move ${o} down">↓</button></li>`).join("")}</ul>`;
+    case "signature": return `<canvas id="pad" width="590" height="150" aria-label="Signature pad"></canvas><button type="button" class="small" id="clearPad">Clear signature</button>`;
+    default: return `<input type="${f.t}" ${id} ${f.a||""}>`;
+  }
+}
+
+function field(f){
+  if(f.t==="switch") return `<div class="field"><label class="switch"><span>${f.l}</span><input type="checkbox" role="switch" name="${f.n}"></label></div>`;
+  if(["radio","checkbox","cards","nps","stars","matrix","rank","signature"].includes(f.t))
+    return `<fieldset class="field"><legend>${f.l}</legend>${control(f)}</fieldset>`;
+  return `<div class="field"><label for="${f.n}">${f.l}</label>${control(f)}</div>`;
+}
+
+form.innerHTML = STEPS.map(([title,hint,fields],i)=>
+  `<section hidden data-step="${i}"><h2 tabindex="-1">${title}</h2><p class="hint">${hint}</p>${i===STEPS.length-1?'<dl id="review"></dl>':""}${fields.map(field).join("")}</section>`).join("")
+  + `<p id="error" role="alert"></p><div class="nav"><button type="button" id="back">Back</button><button type="submit" class="primary" id="next">Next</button></div>`;
+
+document.getElementById("brand").textContent = COMPANY;
+document.title = `${COMPANY} · Travel Feedback Survey`;
+
+const $ = id => document.getElementById(id);
+let step = 0, signed = false, sending = false;
+
+/* Signature pad */
+const pad = $("pad"), ctx = pad.getContext("2d");
+let drawing = false;
+const point = e => { const r = pad.getBoundingClientRect(); return [(e.clientX-r.left)*pad.width/r.width, (e.clientY-r.top)*pad.height/r.height]; };
+pad.onpointerdown = e => { drawing = true; pad.setPointerCapture(e.pointerId); ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(...point(e)); };
+pad.onpointermove = e => { if(!drawing) return; ctx.lineTo(...point(e)); ctx.stroke(); signed = true; };
+pad.onpointerup = pad.onpointercancel = () => drawing = false;
+$("clearPad").onclick = () => { ctx.clearRect(0,0,pad.width,pad.height); signed = false; };
+
+function value(f){
+  const els = n => [...form.querySelectorAll(`[name="${n}"]`)];
+  switch(f.t){
+    case "checkbox": return els(f.n).filter(e=>e.checked).map(e=>e.value);
+    case "radio": case "cards": case "nps": case "stars": return els(f.n).find(e=>e.checked)?.value ?? "";
+    case "switch": return els(f.n)[0].checked;
+    case "matrix": return Object.fromEntries(f.o.map(r=>[r, els(`${f.n}:${r}`).find(e=>e.checked)?.value ?? ""]));
+    case "rank": return [...form.querySelectorAll(".rank li")].map(li=>li.dataset.v);
+    case "file": return $(f.n).files[0]?.name ?? "";
+    case "signature": return signed ? pad.toDataURL() : "";
+    default: return $(f.n).value.trim();
+  }
+}
+
+function problem(f){
+  const v = value(f), el = $(f.n), name = f.l.replace(" (optional)","");
+  if(el?.validity && !el.validity.valid) return `Please enter a valid value for “${name}”.`;
+  if(f.n==="phone" && v && !/^\+?[\d\s()-]{6,20}$/.test(v)) return "Please enter a valid phone number.";
+  if(f.n==="return" && v && v < $("departure").value) return "Return date cannot be before departure date.";
+  if(!f.r) return "";
+  const empty = f.t==="matrix" ? Object.values(v).includes("") : f.t==="switch" ? !v : !v.length;
+  return empty ? (f.t==="matrix" ? "Please rate every row." : `Please complete “${name}”.`) : "";
+}
+
+const answers = () => Object.fromEntries(STEPS.flatMap(s=>s[2]).map(f=>[f.n, value(f)]));
+
+function review(){
+  const show = v => v===true?"Yes":v===false?"No":Array.isArray(v)?v.join(", "):typeof v==="object"?Object.entries(v).map(([k,x])=>`${k}: ${x}`).join("\n"):v;
+  $("review").innerHTML = STEPS.slice(0,-1).flatMap(s=>s[2]).map(f=>
+    `<dt>${esc(f.l.replace(" (optional)",""))}</dt><dd>${esc(show(value(f)) || "Not answered")}</dd>`).join("");
+}
+
+function go(i, focus){
+  step = i;
+  form.querySelectorAll("section").forEach((s,n)=>s.hidden = n!==i);
+  const pct = Math.round(i/STEPS.length*100);
+  document.querySelector(".bar i").style.width = pct+"%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", pct);
+  $("count").textContent = `Step ${i+1} of ${STEPS.length}`;
+  $("back").disabled = i===0;
+  $("next").textContent = i===STEPS.length-1 ? "Submit feedback" : "Next";
+  $("error").textContent = "";
+  if(i===STEPS.length-1) review();
+  if(focus) form.querySelectorAll("h2")[i].focus();
+}
+
+form.addEventListener("input", e => {
+  $("error").textContent = "";
+  if(e.target.type==="range") e.target.nextElementSibling.value = e.target.value;
+});
+form.addEventListener("click", e => {
+  const b = e.target.closest("[data-move]");
+  if(!b) return;
+  const li = b.parentElement, dir = +b.dataset.move;
+  const other = dir<0 ? li.previousElementSibling : li.nextElementSibling;
+  if(other) dir<0 ? other.before(li) : other.after(li);
+  b.focus();
+});
+$("back").onclick = () => go(step-1, true);
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  if(sending) return;
+  const bad = STEPS[step][2].map(problem).find(Boolean);
+  if(bad){ $("error").textContent = bad; return; }
+  if(step < STEPS.length-1) return go(step+1, true);
+
+  const payload = {company: COMPANY, submitted_at: new Date().toISOString(), answers: answers()};
+  if(ENDPOINT){
+    sending = true; $("next").disabled = true;
+    try{
+      const res = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body: JSON.stringify(payload)});
+      if(!res.ok) throw new Error(res.status);
+    }catch{
+      sending = false; $("next").disabled = false;
+      $("error").textContent = "Could not send. Check your connection and try again.";
+      return;
+    }
+  }
+  done(payload);
+};
+
+function done(payload){
+  document.querySelector(".bar i").style.width = "100%";
+  document.querySelector(".bar").setAttribute("aria-valuenow", 100);
+  $("count").textContent = "Completed";
+  form.innerHTML = `<h2 tabindex="-1">Thank you! ✈️</h2><p class="hint">${ENDPOINT ? "Your feedback has been sent." : "This demo is not connected to a server, so nothing was sent. Download your answers below."}</p><div class="nav"><button type="button" id="again">Start again</button><button type="button" class="primary" id="dl">Download answers</button></div>`;
+  form.onsubmit = e => e.preventDefault();
+  $("again").onclick = () => location.reload();
+  $("dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)], {type:"application/json"}));
+    a.download = "travel-feedback.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  form.querySelector("h2").focus();
+}
+
+go(0);
+</script>
+</body>
+</html>

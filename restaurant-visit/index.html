@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Copper Fig - Dining Feedback</title>
+<style>
+:root{--acc:#b4234f;--acc-dk:#8c1a3d;--acc-lt:#fbe7ee;--ink:#2b1d1f;--mute:#6f5b5e;--bg:#fbf6ef;--card:#fff;--line:#e8dcd3;--gold:#e0931c}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 60px}
+header.top{text-align:center;padding:30px 0 12px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;margin:0}
+h1{font-size:2rem;color:var(--acc-dk)}
+header p{margin:6px 0 0;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0}
+.track{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--acc);transition:width .25s}
+.bar small{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:6px 6px 18px 18px;padding:18px 16px;margin:14px 0}
+h2{font-size:1.3rem;margin-bottom:6px}
+.q{padding:18px 0;border-top:1px dashed var(--line);min-width:0}
+h2+.q{border-top:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.lbl{display:block;font-weight:650;margin-bottom:8px;padding:0}
+.hint{display:block;font-size:.85rem;color:var(--mute);font-weight:400}
+.req{color:var(--acc)}
+.err{color:#b00020;font-size:.9rem;margin:8px 0 0;font-weight:600}
+.err:empty{display:none}
+.q.bad{background:#fff5f5;box-shadow:0 0 0 8px #fff5f5;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.val{font-weight:700;color:var(--acc-dk)}
+/* choice buttons */
+.opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;min-height:44px}
+.opt[aria-checked=true],.opt[aria-pressed=true]{border-color:var(--acc);background:var(--acc-lt)}
+/* stars */
+.stars{display:inline-flex;font-size:42px;line-height:1.1;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px}
+.star{position:relative;color:#d9cdc4;width:1.1em;text-align:center}
+.star i{position:absolute;left:0;top:0;width:0;overflow:hidden;color:var(--gold);font-style:normal;white-space:nowrap;text-align:left}
+.star i b{display:inline-block;width:1.1em;text-align:center;font-weight:400}
+.emo{flex:1 1 0;min-width:0;padding:6px 2px;text-align:center}
+.emo span{display:block;font-size:1.8rem}
+.emo small{display:block;font-size:.7rem;overflow-wrap:anywhere}
+.heart{border:0;background:none;font-size:38px;line-height:1;color:#d9cdc4;padding:4px;min-width:44px}
+.heart.on{color:var(--acc)}
+.thumb{font-size:1.1rem;min-width:110px}
+.nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.nps .opt{padding:0;min-width:0;border-radius:8px}
+.ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);gap:10px;margin-top:4px}
+/* grids */
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem}
+th,td{text-align:center;padding:6px 2px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th[scope=row],thead th:first-child{text-align:left;width:32%}
+thead th{font-size:.72rem;color:var(--mute);vertical-align:bottom}
+td label{display:flex;justify-content:center;align-items:center;min-height:36px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);margin:0}
+input[type=range]{width:100%;accent-color:var(--acc);height:36px;margin:0;background:transparent}
+.big{font-size:3rem;text-align:center;line-height:1.2}
+/* dual range */
+.dual{position:relative;height:44px;margin:0 6px;touch-action:none}
+.dual .base,.dual .sel{position:absolute;top:19px;height:6px;border-radius:4px;background:var(--line)}
+.dual .base{left:0;right:0}
+.dual .sel{background:var(--acc)}
+.knob{position:absolute;top:8px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#fff;border:4px solid var(--acc);cursor:grab;touch-action:none}
+/* vertical */
+.verts{display:flex;justify-content:space-around;gap:6px}
+.vert{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0;text-align:center;font-size:.85rem}
+.vert input{writing-mode:vertical-lr;direction:rtl;width:36px;height:150px}
+/* dial */
+.dial{display:block;margin:0 auto;width:190px;max-width:100%;touch-action:none;cursor:pointer;border-radius:50%}
+.dial text{font:700 30px Georgia,serif;fill:var(--ink)}
+.dial .u{font:13px system-ui,sans-serif;fill:var(--mute)}
+.budget label{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.sem{margin-bottom:10px}
+.sem .ends{font-weight:600;color:var(--ink);margin:0}
+.seg{display:flex;border:2px solid var(--acc);border-radius:12px;overflow:hidden}
+.seg .opt{flex:1;border:0;border-radius:0;min-width:0;padding:8px 4px}
+.seg .opt+.opt{border-left:1px solid var(--acc)}
+.seg .opt[aria-checked=true]{background:var(--acc);color:#fff}
+.seg .opt:focus-visible{outline-offset:-5px;outline-color:#f5b400}
+.step button{width:48px;height:48px;border-radius:50%;border:2px solid var(--acc);background:#fff;font-size:1.5rem;line-height:1}
+.step button:disabled{opacity:.35;cursor:default}
+.step input{width:80px;text-align:center;font:inherit;font-size:1.3rem;height:48px;border:2px solid var(--line);border-radius:10px}
+.switch{display:inline-flex;align-items:center;gap:12px;border:0;background:none;padding:6px 0;min-height:44px}
+.switch .sw{width:58px;height:32px;border-radius:20px;background:#bcaea6;position:relative;flex:none;transition:background .2s}
+.switch .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.switch[aria-checked=true] .sw{background:var(--acc)}
+.switch[aria-checked=true] .sw::after{left:29px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.cards .opt{padding:14px 6px}
+.cards span{display:block;font-size:2.6rem}
+.deck{position:relative;height:170px;max-width:340px;margin:0 auto 12px;overflow:hidden;border-radius:16px}
+.swipe{position:absolute;inset:4px;border:2px solid var(--acc);border-radius:14px;background:var(--acc-lt);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px;font-size:1.1rem;font-weight:650;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.swipe span{font-size:2.4rem}
+.center{justify-content:center}
+input[type=number].money{font:inherit;width:140px;max-width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:10px}
+textarea{width:100%;min-height:120px;font:inherit;padding:10px;border:2px solid var(--line);border-radius:12px;resize:vertical}
+.primary{background:var(--acc);color:#fff;border:0;border-radius:30px;padding:14px 30px;font-weight:700;min-height:50px}
+.primary:hover{background:var(--acc-dk)}
+.submit{text-align:center;margin-top:20px}
+#done{text-align:center;margin-top:50px;padding:36px 18px}
+#done .row{margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:520px){
+.nps{grid-template-columns:repeat(6,1fr)}
+section{padding:16px 12px}
+.stars{font-size:38px}
+table{font-size:.8rem}
+thead th{font-size:.62rem}
+th[scope=row],thead th:first-child{width:28%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+<div id="survey">
+<header class="top">
+<h1>The Copper Fig</h1>
+<p>Tell us about your meal. Questions marked <span class="req">*</span> are required.</p>
+</header>
+<div class="bar">
+<div class="track" role="progressbar" aria-label="Survey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><div class="fill" id="fill"></div></div>
+<small id="progText"></small>
+</div>
+
+<form id="form" novalidate>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. First impressions</h2>
+
+<div class="q" data-k="overall" data-req>
+<span class="lbl" id="l-overall">Overall, how was your visit? <span class="req">*</span><span class="hint">Half stars are allowed. Drag, tap or use the arrow keys.</span></span>
+<div class="row"><div class="stars" id="stars" role="slider" tabindex="0" aria-labelledby="l-overall" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="Not rated"></div><span class="val" id="starVal">Not rated</span></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="welcome" data-req>
+<span class="lbl" id="l-welcome">How did our welcome make you feel? <span class="req">*</span></span>
+<div class="row" id="welcome" role="radiogroup" aria-labelledby="l-welcome" style="flex-wrap:nowrap;gap:4px"></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="visitType" data-req>
+<span class="lbl" id="l-visit">Which meal did you have? <span class="req">*</span></span>
+<div class="seg" id="visitType" role="radiogroup" aria-labelledby="l-visit"></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="partySize">
+<label class="lbl" for="party">How many people were at your table?</label>
+<div class="row step"><button type="button" id="minus" aria-label="Remove one guest">&minus;</button><input id="party" type="number" min="1" max="20" value="2" inputmode="numeric"><button type="button" id="plus" aria-label="Add one guest">+</button></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="firstVisit">
+<span class="lbl" id="l-first">First time with us?</span>
+<button type="button" class="switch" id="firstVisit" role="switch" aria-checked="false" aria-labelledby="l-first firstText"><span class="sw" aria-hidden="true"></span><span id="firstText">No</span></button>
+<p class="err" role="alert"></p>
+</div>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. Food and drink</h2>
+
+<div class="q" data-k="favourite" data-req>
+<span class="lbl" id="l-fav">Which course was your highlight? <span class="req">*</span></span>
+<div class="cards" id="favourite" role="radiogroup" aria-labelledby="l-fav"></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="foodLove">
+<span class="lbl" id="l-love">How much did you love the food?</span>
+<div class="row" id="hearts" role="radiogroup" aria-labelledby="l-love" style="gap:0"></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="quality" data-req>
+<fieldset>
+<legend class="lbl">Rate each part of the meal <span class="req">*</span></legend>
+<table id="likert"></table>
+</fieldset>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="dishNotes">
+<fieldset>
+<legend class="lbl">What did you notice about each course?<span class="hint">Tick all that apply.</span></legend>
+<table id="checks"></table>
+</fieldset>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="spice">
+<label class="lbl" for="spice">How was the level of seasoning?</label>
+<div class="big" id="spiceEmoji" aria-hidden="true">😐</div>
+<input type="range" id="spice" min="0" max="10" value="5">
+<div class="ends"><span>Far too bland</span><span class="val" id="spiceVal">5 of 10</span><span>Just perfect</span></div>
+<p class="err" role="alert"></p>
+</div>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Service and atmosphere</h2>
+
+<div class="q" data-k="staffThumb" data-req>
+<span class="lbl" id="l-thumb">Was our team attentive? <span class="req">*</span></span>
+<div class="row" id="staffThumb" role="radiogroup" aria-labelledby="l-thumb"></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="waitRange">
+<span class="lbl" id="l-wait">What is an acceptable wait for a main course?<span class="hint">Set the shortest and longest time in minutes.</span></span>
+<div class="val" id="waitVal"></div>
+<div class="dual" id="dual" role="group" aria-labelledby="l-wait">
+<div class="base"></div><div class="sel" id="sel"></div>
+<div class="knob" tabindex="0" role="slider" aria-label="Shortest acceptable wait"></div>
+<div class="knob" tabindex="0" role="slider" aria-label="Longest acceptable wait"></div>
+</div>
+<div class="ends"><span>0 min</span><span>60 min</span></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="comfort">
+<fieldset>
+<legend class="lbl">How comfortable was the room?<span class="hint">0 is poor and 10 is excellent.</span></legend>
+<div class="verts" id="verts"></div>
+</fieldset>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="musicVolume">
+<span class="lbl" id="l-dial">Where should we set the music volume?<span class="hint">Drag the dial or use the arrow keys.</span></span>
+<svg class="dial" id="dial" viewBox="0 0 200 200" role="slider" tabindex="0" aria-labelledby="l-dial" aria-valuemin="0" aria-valuemax="100">
+<path d="M43.4 156.6 A80 80 0 1 1 156.6 156.6" fill="none" stroke="#e8dcd3" stroke-width="16" stroke-linecap="round"/>
+<path id="arc" d="M43.4 156.6 A80 80 0 1 1 156.6 156.6" fill="none" stroke="#b4234f" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="50 200"/>
+<circle id="dot" r="13" fill="#fff" stroke="#8c1a3d" stroke-width="5"/>
+<text id="dialVal" x="100" y="108" text-anchor="middle">50</text>
+<text class="u" x="100" y="130" text-anchor="middle">volume</text>
+</svg>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="atmosphere">
+<fieldset>
+<legend class="lbl">How would you describe the atmosphere?</legend>
+<div id="semantic"></div>
+</fieldset>
+<p class="err" role="alert"></p>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Value and next time</h2>
+
+<div class="q" data-k="budget" data-req>
+<fieldset>
+<legend class="lbl">Share 100 points between what matters most to you <span class="req">*</span><span class="hint">All 100 points must be used.</span></legend>
+<div class="budget" id="budget"></div>
+<div class="val" id="left" aria-live="polite"></div>
+</fieldset>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="quickTakes">
+<span class="lbl" id="l-swipe">Quick yes or no<span class="hint">Swipe right for yes and left for no, use the buttons, or press the arrow keys.</span></span>
+<div role="group" aria-labelledby="l-swipe" id="swipeBox">
+<div class="deck" id="deck" tabindex="0" aria-live="polite"></div>
+<div class="row center">
+<button type="button" class="opt" id="no">✗ No</button>
+<button type="button" class="opt" id="yes">✓ Yes</button>
+<button type="button" class="opt" id="undo">Undo</button>
+</div>
+</div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="tip">
+<span class="lbl" id="l-tip">What tip did you leave?</span>
+<div class="row" id="tip" role="radiogroup" aria-labelledby="l-tip"></div>
+<div id="customWrap" hidden style="margin-top:10px"><label for="custom">Custom tip (%) </label><input class="money" type="number" id="custom" min="0" max="100" step="0.5" inputmode="decimal"></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="nps" data-req>
+<span class="lbl" id="l-nps">How likely are you to recommend The Copper Fig to a friend? <span class="req">*</span></span>
+<div class="nps" id="nps" role="radiogroup" aria-labelledby="l-nps"></div>
+<div class="ends"><span>0 = Not at all likely</span><span>10 = Extremely likely</span></div>
+<p class="err" role="alert"></p>
+</div>
+
+<div class="q" data-k="comments">
+<label class="lbl" for="comments">Anything else we should know?</label>
+<textarea id="comments" maxlength="500" aria-describedby="count"></textarea>
+<div class="ends"><span></span><span id="count">0 / 500 characters</span></div>
+<p class="err" role="alert"></p>
+</div>
+</section>
+
+<div class="submit"><button type="submit" class="primary">Send feedback</button><p class="err" id="formErr" role="alert"></p></div>
+</form>
+</div>
+
+<section id="done" hidden>
+<h2 id="doneH" tabindex="-1">Thank you for your feedback!</h2>
+<p>This is a demonstration for a fictional restaurant. Nothing was sent anywhere, and your answers have not left this page.</p>
+<div class="row center">
+<button type="button" class="primary" id="download">Download answers (JSON)</button>
+<button type="button" class="opt" id="again">Start again</button>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var form=$("form"), state={}, touched={}, resets=[];
+
+function el(tag,attrs,html){
+  var e=document.createElement(tag);
+  for(var k in attrs) e.setAttribute(k,attrs[k]);
+  if(html!=null) e.innerHTML=html;
+  return e;
+}
+function clamp(v,a,b){return Math.min(b,Math.max(a,v))}
+function changed(k){touched[k]=true;var q=qOf(k);if(q.classList.contains("bad"))check(k);progress()}
+function qOf(k){return form.querySelector('[data-k="'+k+'"]')}
+
+/* Radio-style button group with roving tabindex */
+function radios(box,key,items,cls,onPick){
+  var btns=items.map(function(it,i){
+    var b=el("button",{type:"button",role:"radio","aria-checked":"false",tabindex:i?"-1":"0","class":cls},it.html);
+    if(it.label) b.setAttribute("aria-label",it.label);
+    b.addEventListener("click",function(){pick(i)});
+    b.addEventListener("keydown",function(e){
+      var d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+      var n=d?(i+d+items.length)%items.length:e.key==="Home"?0:e.key==="End"?items.length-1:null;
+      if(n===null) return;
+      e.preventDefault();pick(n);btns[n].focus();
+    });
+    box.appendChild(b);return b;
+  });
+  function paint(i){
+    btns.forEach(function(b,j){b.setAttribute("aria-checked",String(i===j));b.tabIndex=(i<0?j===0:i===j)?0:-1});
+    if(onPick) onPick(i,btns);
+  }
+  function pick(i){state[key]=items[i].value;paint(i);changed(key)}
+  resets.push(function(){state[key]=null;paint(-1)});
+}
+
+/* Pointer dragging helper */
+function drag(node,move){
+  var on=false;
+  node.addEventListener("pointerdown",function(e){if(e.button)return;on=true;node.setPointerCapture(e.pointerId);e.preventDefault();if(node.focus)node.focus();move(e)});
+  node.addEventListener("pointermove",function(e){if(on)move(e)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){node.addEventListener(t,function(){on=false})});
+}
+function sliderKeys(node,get,set,min,max,step,big){
+  node.addEventListener("keydown",function(e){
+    var v=get(),m={ArrowRight:v+step,ArrowUp:v+step,ArrowLeft:v-step,ArrowDown:v-step,PageUp:v+big,PageDown:v-big,Home:min,End:max};
+    if(!(e.key in m)) return;
+    e.preventDefault();set(clamp(m[e.key],min,max));
+  });
+}
+
+/* Stars */
+var stars=$("stars");
+for(var s=0;s<5;s++) stars.appendChild(el("span",{"class":"star","aria-hidden":"true"},"★<i><b>★</b></i>"));
+function setStars(v,user){
+  state.overall=v||null;
+  [].forEach.call(stars.children,function(st,i){st.querySelector("i").style.width=clamp(v-i,0,1)*100+"%"});
+  var t=v?v+" of 5 stars":"Not rated";
+  $("starVal").textContent=t;stars.setAttribute("aria-valuenow",v);stars.setAttribute("aria-valuetext",t);
+  if(user) changed("overall");
+}
+drag(stars,function(e){var r=stars.getBoundingClientRect();setStars(clamp(Math.ceil((e.clientX-r.left)/r.width*10)/2,.5,5),true)});
+sliderKeys(stars,function(){return state.overall||0},function(v){setStars(v,true)},0,5,.5,1);
+resets.push(function(){setStars(0)});
+
+/* Emoji scale */
+radios($("welcome"),"welcome",[["😠","Awful"],["🙁","Poor"],["😐","Okay"],["🙂","Good"],["😍","Superb"]].map(function(a){
+  return {value:a[1],html:'<span aria-hidden="true">'+a[0]+"</span><small>"+a[1]+"</small>"};
+}),"opt emo");
+
+radios($("visitType"),"visitType",["Brunch","Lunch","Dinner","Drinks"].map(function(v){return {value:v,html:v}}),"opt");
+
+/* Stepper */
+var party=$("party");
+function setParty(v,user){
+  v=clamp(Math.round(v)||1,1,20);party.value=v;state.partySize=v;
+  $("minus").disabled=v<=1;$("plus").disabled=v>=20;
+  if(user) changed("partySize");
+}
+$("minus").onclick=function(){setParty(state.partySize-1,true)};
+$("plus").onclick=function(){setParty(state.partySize+1,true)};
+party.addEventListener("change",function(){setParty(+party.value,true)});
+resets.push(function(){setParty(2)});
+
+/* Toggle */
+var sw=$("firstVisit");
+function setSw(v){state.firstVisit=v;sw.setAttribute("aria-checked",String(v));$("firstText").textContent=v?"Yes":"No"}
+sw.onclick=function(){setSw(!state.firstVisit);changed("firstVisit")};
+resets.push(function(){setSw(false)});
+
+/* Card picker */
+radios($("favourite"),"favourite",[["🥗","Starter"],["🍝","Main course"],["🍰","Dessert"],["🍷","Drinks"]].map(function(a){
+  return {value:a[1],html:'<span aria-hidden="true">'+a[0]+"</span>"+a[1]};
+}),"opt");
+
+/* Hearts */
+radios($("hearts"),"foodLove",[1,2,3,4,5].map(function(n){return {value:n,html:"♥",label:n+" of 5 hearts"}}),"heart",function(i,b){
+  b.forEach(function(x,j){x.classList.toggle("on",j<=i)});
+});
+
+/* Likert grid */
+var LROWS=["Flavour","Freshness","Presentation","Portion size"], LCOLS=["Very poor","Poor","Fair","Good","Great"];
+function table(t,cols,rows,cell){
+  var h="<thead><tr><th scope='col'><span class='sr'>Item</span></th>"+cols.map(function(c){return "<th scope='col'>"+c+"</th>"}).join("")+"</tr></thead><tbody>";
+  rows.forEach(function(r,i){h+="<tr><th scope='row'>"+r+"</th>"+cols.map(function(c,j){return "<td><label>"+cell(r,c,i,j)+"</label></td>"}).join("")+"</tr>"});
+  t.innerHTML=h+"</tbody>";
+}
+table($("likert"),LCOLS,LROWS,function(r,c,i){return "<input type='radio' name='lk"+i+"' value='"+c+"' aria-label='"+r+": "+c+"'>"});
+function readLikert(){var o={};LROWS.forEach(function(r,i){var c=form.querySelector("[name=lk"+i+"]:checked");if(c)o[r]=c.value});state.quality=o}
+$("likert").addEventListener("change",function(){readLikert();changed("quality")});
+resets.push(function(){state.quality={}});
+
+/* Checkbox grid */
+var CCOLS=["Hot enough","Generous","Creative","Would reorder"], CROWS=["Starter","Main","Dessert"];
+table($("checks"),CCOLS,CROWS,function(r,c){return "<input type='checkbox' data-r='"+r+"' value='"+c+"' aria-label='"+r+": "+c+"'>"});
+function readChecks(){var o={};[].forEach.call($("checks").querySelectorAll("input:checked"),function(c){(o[c.dataset.r]=o[c.dataset.r]||[]).push(c.value)});state.dishNotes=o}
+$("checks").addEventListener("change",function(){readChecks();changed("dishNotes")});
+resets.push(function(){state.dishNotes={}});
+
+/* Emoji slider */
+var spice=$("spice");
+function setSpice(){
+  var v=+spice.value,i=v<2?0:v<4?1:v<7?2:v<9?3:4;
+  state.spice=v;$("spiceEmoji").textContent=["😖","😕","😐","😋","🤩"][i];$("spiceVal").textContent=v+" of 10";
+}
+spice.addEventListener("input",function(){setSpice();changed("spice")});
+resets.push(function(){spice.value=5;setSpice()});
+
+radios($("staffThumb"),"staffThumb",[{value:"up",html:"👍 Yes"},{value:"down",html:"👎 No"}],"opt thumb");
+
+/* Dual range */
+var dual=$("dual"), knobs=dual.querySelectorAll(".knob"), range=[10,30], active=0;
+function paintRange(){
+  knobs.forEach(function(k,i){
+    k.style.left=range[i]/60*100+"%";
+    k.setAttribute("aria-valuemin",i?range[0]:0);k.setAttribute("aria-valuemax",i?60:range[1]);
+    k.setAttribute("aria-valuenow",range[i]);k.setAttribute("aria-valuetext",range[i]+" minutes");
+  });
+  $("sel").style.left=range[0]/60*100+"%";$("sel").style.width=(range[1]-range[0])/60*100+"%";
+  $("waitVal").textContent=range[0]+" to "+range[1]+" minutes";
+  state.waitRange={min:range[0],max:range[1]};
+}
+function setKnob(i,v){range[i]=i?clamp(v,range[0],60):clamp(v,0,range[1]);paintRange();changed("waitRange")}
+function xVal(e){var r=dual.getBoundingClientRect();return Math.round(clamp((e.clientX-r.left)/r.width,0,1)*60)}
+var dragging=false;
+dual.addEventListener("pointerdown",function(e){
+  if(e.button) return;
+  e.preventDefault();var v=xVal(e);
+  active=v<range[0]?0:v>range[1]?1:(v-range[0]<range[1]-v?0:1);
+  if(range[0]===range[1]) active=v<range[0]?0:1;
+  dragging=true;dual.setPointerCapture(e.pointerId);knobs[active].focus();setKnob(active,v);
+});
+dual.addEventListener("pointermove",function(e){if(dragging)setKnob(active,xVal(e))});
+["pointerup","pointercancel","lostpointercapture"].forEach(function(t){dual.addEventListener(t,function(){dragging=false})});
+knobs.forEach(function(k,i){sliderKeys(k,function(){return range[i]},function(v){setKnob(i,v)},0,60,1,10)});
+resets.push(function(){range=[10,30];paintRange()});
+
+/* Vertical sliders */
+var VERTS=["Seating","Lighting","Temperature","Cleanliness"];
+$("verts").innerHTML=VERTS.map(function(n,i){return '<div class="vert"><output id="vo'+i+'">5</output><input type="range" id="v'+i+'" min="0" max="10" value="5" aria-orientation="vertical"><label for="v'+i+'">'+n+"</label></div>"}).join("");
+function readVerts(){var o={};VERTS.forEach(function(n,i){o[n]=+$("v"+i).value;$("vo"+i).textContent=o[n]});state.comfort=o}
+$("verts").addEventListener("input",function(){readVerts();changed("comfort")});
+resets.push(function(){VERTS.forEach(function(n,i){$("v"+i).value=5});readVerts()});
+
+/* Circular dial: 270 degree sweep starting bottom-left */
+var dial=$("dial");
+function setDial(v,user){
+  v=Math.round(v);state.musicVolume=v;
+  var a=(135+v*2.7)*Math.PI/180;
+  $("dot").setAttribute("cx",100+80*Math.cos(a));$("dot").setAttribute("cy",100+80*Math.sin(a));
+  $("arc").setAttribute("stroke-dasharray",v+" 200");$("arc").style.opacity=v?1:0;
+  $("dialVal").textContent=v;dial.setAttribute("aria-valuenow",v);
+  if(user) changed("musicVolume");
+}
+drag(dial,function(e){
+  var r=dial.getBoundingClientRect(),
+      d=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI;
+  d=(d-135+720)%360;
+  if(d>270) d=d>315?0:270;
+  setDial(d/2.7,true);
+});
+sliderKeys(dial,function(){return state.musicVolume},function(v){setDial(v,true)},0,100,1,10);
+resets.push(function(){setDial(50)});
+
+/* Semantic differential: -3 to +3 */
+var PAIRS=[["Quiet","Loud"],["Casual","Formal"],["Traditional","Modern"]];
+$("semantic").innerHTML=PAIRS.map(function(p,i){return '<div class="sem"><div class="ends" aria-hidden="true"><span>'+p[0]+"</span><span>"+p[1]+'</span></div><input type="range" id="sm'+i+'" min="-3" max="3" value="0" aria-label="'+p[0]+" to "+p[1]+'"></div>'}).join("");
+function readSem(){
+  var o={};PAIRS.forEach(function(p,i){
+    var r=$("sm"+i),v=+r.value;o[p[0]+"-"+p[1]]=v;
+    r.setAttribute("aria-valuetext",v?["Slightly","Quite","Very"][Math.abs(v)-1]+" "+p[v<0?0:1]:"Neutral");
+  });state.atmosphere=o;
+}
+$("semantic").addEventListener("input",function(){readSem();changed("atmosphere")});
+resets.push(function(){PAIRS.forEach(function(p,i){$("sm"+i).value=0});readSem()});
+
+/* 100-point budget */
+var BUD=["Food quality","Service","Atmosphere","Price"];
+$("budget").innerHTML=BUD.map(function(n,i){return '<label for="b'+i+'"><span>'+n+'</span><span class="val" id="bo'+i+'">0</span></label><input type="range" id="b'+i+'" min="0" max="100" value="0">'}).join("");
+function readBudget(){
+  var o={},total=0;BUD.forEach(function(n,i){o[n]=+$("b"+i).value;total+=o[n];$("bo"+i).textContent=o[n]});
+  state.budget=o;$("left").textContent=(100-total)+" points left to share";
+}
+$("budget").addEventListener("input",function(e){
+  var others=0;[].forEach.call($("budget").querySelectorAll("input"),function(r){if(r!==e.target)others+=+r.value});
+  if(+e.target.value>100-others) e.target.value=100-others;
+  readBudget();changed("budget");
+});
+resets.push(function(){BUD.forEach(function(n,i){$("b"+i).value=0});readBudget()});
+
+/* Swipe cards */
+var SW=[["📅","Would you come back within a month?"],["🪑","Was your table ready on time?"],["🌱","Were there enough vegetarian choices?"],["💷","Did the bill feel fair?"]];
+var deck=$("deck"), answers=[];
+function drawDeck(){
+  var i=answers.length;deck.innerHTML="";
+  var c=el("div",{"class":"swipe"},i<SW.length?'<span aria-hidden="true">'+SW[i][0]+"</span>"+SW[i][1]+"<small>"+(i+1)+" of "+SW.length+"</small>":'<span aria-hidden="true">🎉</span>All cards answered');
+  deck.appendChild(c);
+  $("yes").disabled=$("no").disabled=i>=SW.length;$("undo").disabled=!i;
+  var o={};answers.forEach(function(a,j){o[SW[j][1]]=a});state.quickTakes=o;
+  if(i>=SW.length) return;
+  var x0=null,dx=0;
+  c.addEventListener("pointerdown",function(e){x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId)});
+  c.addEventListener("pointermove",function(e){
+    if(x0===null) return;
+    dx=e.clientX-x0;c.style.transform="translateX("+dx+"px) rotate("+dx/20+"deg)";
+  });
+  function end(e){
+    if(x0===null) return;
+    x0=null;
+    if(e.type==="pointerup"&&Math.abs(dx)>70) answer(dx>0?"Yes":"No"); else c.style.transform="";
+  }
+  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+}
+function answer(a){
+  if(answers.length>=SW.length) return;
+  answers.push(a);drawDeck();changed("quickTakes");
+  if(answers.length>=SW.length&&document.activeElement===document.body) $("undo").focus();
+}
+$("yes").onclick=function(){answer("Yes")};
+$("no").onclick=function(){answer("No")};
+$("undo").onclick=function(){answers.pop();drawDeck();changed("quickTakes")};
+deck.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"){e.preventDefault();answer("Yes")}
+  if(e.key==="ArrowLeft"){e.preventDefault();answer("No")}
+});
+resets.push(function(){answers=[];drawDeck()});
+
+/* Tip chips */
+var custom=$("custom");
+radios($("tip"),"tip",["0","10","12.5","15","20","custom"].map(function(v){return {value:v,html:v==="custom"?"Custom":v==="0"?"No tip":v+"%"}}),"opt",function(i){
+  $("customWrap").hidden=i!==5;
+});
+custom.addEventListener("input",function(){changed("tip")});
+resets.push(function(){custom.value=""});
+
+radios($("nps"),"nps",[0,1,2,3,4,5,6,7,8,9,10].map(function(n){return {value:n,html:String(n)}}),"opt");
+
+var comments=$("comments");
+function setCount(){state.comments=comments.value;$("count").textContent=comments.value.length+" / 500 characters"}
+comments.addEventListener("input",function(){setCount();changed("comments")});
+resets.push(function(){comments.value="";setCount()});
+
+/* Validation: returns an error message or "" */
+function errorFor(k){
+  var v=state[k];
+  switch(k){
+    case "overall": return v?"":"Please give a star rating.";
+    case "welcome": return v?"":"Please choose a face.";
+    case "visitType": return v?"":"Please choose a meal.";
+    case "favourite": return v?"":"Please pick a course.";
+    case "quality":
+      var miss=LROWS.filter(function(r){return !v[r]});
+      return miss.length?"Please rate: "+miss.join(", ")+".":"";
+    case "staffThumb": return v?"":"Please choose yes or no.";
+    case "budget":
+      var t=BUD.reduce(function(a,n){return a+v[n]},0);
+      return t===100?"":"Please share all 100 points. You have used "+t+".";
+    case "nps": return v!=null?"":"Please choose a score from 0 to 10.";
+    case "tip":
+      if(v!=="custom") return "";
+      var n=custom.value===""?NaN:+custom.value;
+      return n>=0&&n<=100?"":"Please enter a tip between 0 and 100.";
+  }
+  return "";
+}
+function check(k){
+  var q=qOf(k),m=errorFor(k),p=q.querySelector(".err");
+  q.classList.toggle("bad",!!m);
+  if(p.textContent!==m) p.textContent=m;
+  if(!form.querySelector(".q.bad")) $("formErr").textContent="";
+  return !m;
+}
+
+function progress(){
+  var qs=form.querySelectorAll(".q"),done=0;
+  [].forEach.call(qs,function(q){
+    var k=q.dataset.k,ok=q.hasAttribute("data-req")?!errorFor(k):!!touched[k]&&!errorFor(k);
+    if(k==="comments") ok=!!comments.value.trim();
+    if(k==="quickTakes") ok=answers.length===SW.length;
+    if(k==="dishNotes") ok=Object.keys(state.dishNotes).length>0;
+    if(ok) done++;
+  });
+  var pc=Math.round(done/qs.length*100);
+  $("fill").style.width=pc+"%";$("prog").setAttribute("aria-valuenow",pc);
+  $("progText").textContent=done+" of "+qs.length+" answered";
+}
+
+var result=null;
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+  var bad=[].filter.call(form.querySelectorAll(".q"),function(q){return !check(q.dataset.k)});
+  if(bad.length){
+    $("formErr").textContent="Please complete the "+bad.length+" highlighted question"+(bad.length>1?"s":"")+".";
+    var f=bad[0].querySelector('[tabindex="0"],input,button:not([disabled]),textarea');
+    bad[0].scrollIntoView({block:"center"});
+    if(f) f.focus({preventScroll:true});
+    return;
+  }
+  var a={};
+  [].forEach.call(form.querySelectorAll(".q"),function(q){var k=q.dataset.k;a[k]=state[k]===undefined?null:state[k]});
+  if(a.tip==="custom") a.tip=+custom.value; else if(a.tip!=null) a.tip=+a.tip;
+  result=JSON.stringify({restaurant:"The Copper Fig (fictional)",completedAt:new Date().toISOString(),answers:a},null,2);
+  $("survey").hidden=true;$("done").hidden=false;
+  window.scrollTo(0,0);$("doneH").focus();
+});
+
+$("download").onclick=function(){
+  var url=URL.createObjectURL(new Blob([result],{type:"application/json"}));
+  var a=el("a",{href:url,download:"copper-fig-feedback.json"});
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+};
+
+function reset(){
+  form.reset();touched={};state={};result=null;
+  resets.forEach(function(f){f()});
+  [].forEach.call(form.querySelectorAll(".q"),function(q){q.classList.remove("bad");q.querySelector(".err").textContent=""});
+  $("formErr").textContent="";
+  progress();
+}
+$("again").onclick=function(){
+  reset();$("done").hidden=true;$("survey").hidden=false;
+  window.scrollTo(0,0);stars.focus({preventScroll:true});
+};
+reset();
+})();
+</script>
+</body>
+</html>

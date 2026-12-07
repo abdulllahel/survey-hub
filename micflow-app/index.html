@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicFlow feedback</title>
+<style>
+  :root{--paper:#faf6ef;--card:#fffdf9;--ink:#211d1a;--muted:#6f675f;--line:#e6ddcf;--accent:#e4572e;--accent-d:#c7431d;--ok:#2a7d4f;--bad:#b3261e;--r:14px}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:28px 16px;display:flex;justify-content:center}
+  main{width:100%;max-width:660px}
+  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .brand{font-weight:800;font-size:18px;letter-spacing:-.01em}.brand i{color:var(--accent);font-style:normal}
+  .count{color:var(--muted);font-size:14px}
+  .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:18px}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+  h1{font-size:24px;line-height:1.25;margin:0 0 6px}
+  .lead{color:var(--muted);margin:0 0 20px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;margin-bottom:10px;background:#fde6dd;color:var(--accent-d)}
+  .tag.cap{background:#e8eefb;color:#2d4a8a}
+  .q{margin:0 0 20px}
+  .ql{display:block;font-weight:650;margin-bottom:6px;font-size:15px}
+  .ql small,.hint{color:var(--muted);font-weight:400;font-size:13px}
+  input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],input[type=search],input[type=date],input[type=time],input[type=month],input[type=week],input[type=datetime-local],select,textarea{width:100%;font:inherit;color:var(--ink);padding:10px 12px;border:1px solid #d3c8b6;border-radius:10px;background:#fff}
+  textarea{min-height:100px;resize:vertical}
+  select[multiple]{min-height:130px}
+  input[type=file]{width:100%;font:inherit;padding:10px;border:1px dashed #cfc3af;border-radius:10px;background:#fff}
+  input[type=color]{width:56px;height:40px;border:1px solid #d3c8b6;border-radius:10px;background:#fff;padding:3px;cursor:pointer}
+  :is(input,select,textarea,button):focus-visible{outline:3px solid #f6b9a6;outline-offset:1px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opts{display:grid;gap:8px}
+  .opts.cols{grid-template-columns:1fr 1fr}
+  .opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+  .opt:has(input:checked){border-color:var(--accent);background:#fff2ed}
+  /* switch */
+  .sw{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+  .sw input{appearance:none;width:42px;height:24px;border-radius:99px;background:#cfc7ba;position:relative;cursor:pointer;transition:background .15s;flex:none}
+  .sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+  .sw input:checked{background:var(--accent)}.sw input:checked::after{transform:translateX(18px)}
+  /* range */
+  .rng{display:flex;align-items:center;gap:12px}
+  .rng input{flex:1;accent-color:var(--accent)}
+  .rng output{min-width:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .face{font-size:54px;text-align:center;line-height:1.1;margin:6px 0}
+  .facetxt{text-align:center;font-weight:650;color:var(--accent-d);min-height:24px}
+  .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  /* stars */
+  .stars{display:inline-flex;flex-direction:row-reverse;gap:2px}
+  .stars input{position:absolute;opacity:0}
+  .stars label{font-size:36px;color:#d8cfc0;cursor:pointer;line-height:1}
+  .stars label:hover,.stars label:hover~label,.stars input:checked~label{color:#f2a900}
+  .stars input:focus-visible+label{outline:3px solid #f6b9a6;border-radius:6px}
+  /* nps + emoji */
+  .scale{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+  .scale label,.emo label{text-align:center;border:1px solid var(--line);border-radius:8px;padding:8px 0;cursor:pointer;background:#fff;font-size:14px;position:relative}
+  .scale input,.emo input{position:absolute;opacity:0}
+  .scale label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+  .emo{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .emo label{font-size:28px;padding:8px 0}
+  .emo label small{display:block;font-size:11px;color:var(--muted)}
+  .emo label:has(input:checked){border-color:var(--accent);background:#fff2ed}
+  :is(.scale,.emo) label:has(input:focus-visible){outline:3px solid #f6b9a6}
+  table.lk{width:100%;border-collapse:collapse;font-size:14px}
+  table.lk th{font-weight:500;color:var(--muted);padding:4px;text-align:center}
+  table.lk td{padding:9px 4px;border-top:1px solid var(--line);text-align:center}
+  table.lk td:first-child{text-align:left;font-weight:500}
+  /* ranking */
+  ol.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  ol.rank li{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}
+  ol.rank li.drag{box-shadow:0 6px 18px rgba(0,0,0,.15);border-color:var(--accent)}
+  ol.rank .h{cursor:grab;touch-action:none;color:var(--muted);font-size:20px;user-select:none}
+  ol.rank .t{flex:1}
+  ol.rank button{padding:2px 8px;font-size:12px}
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+  button{font:inherit;cursor:pointer;border-radius:10px;padding:10px 20px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+  button.primary:hover:not(:disabled){background:var(--accent-d)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+  /* captchas */
+  .cap-box{border:1px solid #cfc3af;border-radius:12px;padding:16px;background:#fff}
+  .cap-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;color:var(--muted)}
+  .cap-head button{padding:4px 10px;font-size:13px}
+  .cap-row{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+  .cap-row input{flex:1;min-width:140px}
+  .result{margin-top:10px;font-size:14px;min-height:20px}.result.bad{color:var(--bad)}.result.good{color:var(--ok);font-weight:650}
+  .robot{display:flex;align-items:center;gap:14px;border:1px solid #cfc3af;border-radius:8px;padding:14px 16px;background:#fafafa;max-width:320px}
+  .robot .box{width:28px;height:28px;border:2px solid #8b9096;border-radius:5px;background:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+  .robot .spin{width:20px;height:20px;border:3px solid #d5d9dd;border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .robot .tick{color:var(--ok);font-size:22px;font-weight:700}
+  canvas.txt{border-radius:8px;border:1px solid var(--line);width:100%;max-width:240px;height:auto;display:block}
+  .prompt{background:#1a73e8;color:#fff;border-radius:8px;padding:12px 14px;margin-bottom:10px}.prompt small{display:block;opacity:.85}.prompt b{font-size:20px}
+  .gridc{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:300px}
+  .tile{aspect-ratio:1;display:grid;place-items:center;font-size:40px;background:#f0f3f6;border:0;border-radius:4px;position:relative;padding:0;transition:transform .1s}
+  .tile[aria-pressed=true]{transform:scale(.86)}
+  .tile[aria-pressed=true]::after{content:"✓";position:absolute;top:-4px;left:-4px;width:22px;height:22px;border-radius:50%;background:#1a73e8;color:#fff;font-size:13px;display:grid;place-items:center}
+  .puz{position:relative;width:300px;max-width:100%;height:150px;border-radius:8px;overflow:hidden}
+  .puz canvas{position:absolute;top:0;left:0}.puz .piece{filter:drop-shadow(0 0 3px rgba(0,0,0,.5))}
+  .dial{width:140px;height:140px;border-radius:50%;border:3px solid #cfc3af;display:grid;place-items:center;font-size:72px;background:#f6f8fa;overflow:hidden;margin:0 auto}
+  .dial span{display:block}
+  .cap-box input[type=range]{width:100%;accent-color:var(--accent)}
+  dl.sum{display:grid;grid-template-columns:200px 1fr;gap:6px 14px;font-size:14px;margin:0 0 18px}
+  dl.sum dt{color:var(--muted)}dl.sum dd{margin:0;word-break:break-word}
+  .done{text-align:center;padding:10px 0}.done .big{font-size:56px}
+  @media (max-width:560px){.card{padding:20px}.grid2,.opts.cols{grid-template-columns:1fr}.scale{grid-template-columns:repeat(6,1fr)}.emo{grid-template-columns:repeat(5,1fr)}dl.sum{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="brand">Mic<i>Flow</i> feedback</span><span class="count" id="count"></span></div>
+  <div class="bar" role="progressbar" aria-label="Progress"><i id="fill"></i></div>
+
+  <form class="card" id="f" novalidate autocomplete="on">
+
+    <!-- 1 -->
+    <section class="step" data-id="welcome">
+      <h1 tabindex="-1">Help us improve MicFlow</h1>
+      <p class="lead">MicFlow is a free voice-dictation app. This takes about 8 minutes. Your honest answers shape what we build next.</p>
+      <label class="opt"><input type="checkbox" name="consent" value="yes" required> I'm happy for my answers to be used to improve MicFlow.</label>
+    </section>
+
+    <!-- 2 -->
+    <section class="step" data-id="about" hidden>
+      <h1 tabindex="-1">About you</h1><p class="lead">So we know who we're hearing from.</p>
+      <div class="q"><label class="ql" for="name">Your name</label><input type="text" id="name" name="name" required maxlength="60" autocomplete="name"></div>
+      <div class="q"><label class="ql" for="email">Email</label><input type="email" id="email" name="email" required autocomplete="email"></div>
+      <div class="grid2">
+        <div class="q"><label class="ql" for="phone">Phone <small>(optional)</small></label><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+1 555 123 4567"></div>
+        <div class="q"><label class="ql" for="age">Age</label><input type="number" id="age" name="age" min="13" max="110" required></div>
+      </div>
+      <div class="grid2">
+        <div class="q"><label class="ql" for="country">Country</label><input type="text" id="country" name="country" list="countries" required autocomplete="country-name">
+          <datalist id="countries"><option>Bangladesh</option><option>India</option><option>Pakistan</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Germany</option><option>France</option><option>Brazil</option><option>Australia</option><option>Nigeria</option><option>Indonesia</option></datalist></div>
+        <div class="q"><label class="ql" for="role">What best describes you?</label><select id="role" name="role" required><option value="">Select…</option><option>Student</option><option>Writer / creator</option><option>Software developer</option><option>Customer support</option><option>Researcher / academic</option><option>Executive / manager</option><option>Accessibility user</option><option>Other</option></select></div>
+      </div>
+      <div class="q"><label class="ql" for="dob">Birthday <small>(optional)</small></label><input type="date" id="dob" name="birthday"></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="step" data-id="cap1" data-captcha="checkbox" hidden>
+      <span class="tag cap">Quick check</span><h1 tabindex="-1">Are you human?</h1><p class="lead">Tick the box to continue.</p><div class="cap-box"></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="step" data-id="use" hidden>
+      <h1 tabindex="-1">How you use MicFlow</h1><p class="lead">Tell us about your setup and habits.</p>
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 20px"><legend class="ql">How did you hear about MicFlow?</legend>
+        <div class="opts cols">
+          <label class="opt"><input type="radio" name="heard" value="Friend or colleague" required> Friend or colleague</label>
+          <label class="opt"><input type="radio" name="heard" value="Social media"> Social media</label>
+          <label class="opt"><input type="radio" name="heard" value="YouTube"> YouTube</label>
+          <label class="opt"><input type="radio" name="heard" value="Search engine"> Search engine</label>
+          <label class="opt"><input type="radio" name="heard" value="GitHub"> GitHub</label>
+          <label class="opt"><input type="radio" name="heard" value="Other"> Other</label>
+        </div></fieldset>
+      <div class="q"><label class="ql" for="platform">Main device</label><select id="platform" name="platform" required><option value="">Select…</option><option>macOS</option><option>Windows</option><option>Linux</option><option>iPhone / iPad</option><option>Android</option></select></div>
+      <fieldset class="q" data-need-one="What do you use MicFlow for? Pick at least one." style="border:0;padding:0;margin:0 0 20px"><legend class="ql">What do you use it for? <small>(pick all that apply)</small></legend>
+        <div class="opts cols">
+          <label class="opt"><input type="checkbox" name="uses" value="Emails & messages"> Emails &amp; messages</label>
+          <label class="opt"><input type="checkbox" name="uses" value="Writing & notes"> Writing &amp; notes</label>
+          <label class="opt"><input type="checkbox" name="uses" value="Coding"> Coding</label>
+          <label class="opt"><input type="checkbox" name="uses" value="Meetings & transcripts"> Meetings &amp; transcripts</label>
+          <label class="opt"><input type="checkbox" name="uses" value="Accessibility"> Accessibility</label>
+          <label class="opt"><input type="checkbox" name="uses" value="Other"> Other</label>
+        </div></fieldset>
+      <div class="grid2">
+        <div class="q"><label class="ql" for="since">Which month did you start?</label><input type="month" id="since" name="started_month" required></div>
+        <div class="q"><label class="ql" for="tod">Usual time you dictate</label><input type="time" id="tod" name="usual_time" required></div>
+      </div>
+      <div class="q"><label class="ql" for="bugweek">When did you last hit a problem? <small>(week, optional)</small></label><input type="week" id="bugweek" name="last_problem_week"></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="step" data-id="cap2" data-captcha="text" hidden>
+      <span class="tag cap">Security check</span><h1 tabindex="-1">Type the characters</h1><p class="lead">Enter what you see in the picture.</p><div class="cap-box"></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="step" data-id="happy" hidden>
+      <h1 tabindex="-1">How happy are you?</h1><p class="lead">Be as honest as you like.</p>
+      <div class="q"><span class="ql">Slide to show how happy you are with MicFlow</span>
+        <div class="face" id="face" aria-hidden="true">🙂</div><div class="facetxt" id="facetxt">Pretty good</div>
+        <div class="rng"><input type="range" id="happy" name="happiness" min="0" max="100" value="60" aria-label="Happiness"><output for="happy">60</output></div>
+        <div class="ends"><span>Frustrated</span><span>Delighted</span></div></div>
+      <div class="q"><span class="ql">Overall rating</span>
+        <div class="stars" role="radiogroup" aria-label="Overall rating">
+          <input type="radio" id="s5" name="stars" value="5" required><label for="s5" title="5 stars">★</label>
+          <input type="radio" id="s4" name="stars" value="4"><label for="s4" title="4 stars">★</label>
+          <input type="radio" id="s3" name="stars" value="3"><label for="s3" title="3 stars">★</label>
+          <input type="radio" id="s2" name="stars" value="2"><label for="s2" title="2 stars">★</label>
+          <input type="radio" id="s1" name="stars" value="1"><label for="s1" title="1 star">★</label></div></div>
+      <div class="q"><span class="ql">How likely are you to recommend MicFlow to a friend?</span>
+        <div class="scale" id="npsBox"></div>
+        <div class="ends"><span>Not likely</span><span>Very likely</span></div></div>
+      <div class="q"><span class="ql">Pick the reaction that matches your first week</span>
+        <div class="emo">
+          <label><input type="radio" name="reaction" value="Love it" required>😍<small>Love it</small></label>
+          <label><input type="radio" name="reaction" value="Happy">😊<small>Happy</small></label>
+          <label><input type="radio" name="reaction" value="Okay">😐<small>Okay</small></label>
+          <label><input type="radio" name="reaction" value="Annoyed">😕<small>Annoyed</small></label>
+          <label><input type="radio" name="reaction" value="Angry">😡<small>Angry</small></label></div></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="step" data-id="features" hidden>
+      <h1 tabindex="-1">Features and quality</h1><p class="lead">Rate each part of MicFlow.</p>
+      <div class="q"><table class="lk"><thead><tr><th></th><th>Poor</th><th>Fair</th><th>Good</th><th>Great</th><th>Excellent</th></tr></thead><tbody id="lkBody"></tbody></table></div>
+      <div class="q"><span class="ql">Which features do you use? <small>(toggle on)</small></span>
+        <div class="opts">
+          <label class="sw"><span>Push-to-talk hotkey</span><input type="checkbox" name="features_used" value="Push-to-talk hotkey" role="switch"></label>
+          <label class="sw"><span>Offline mode</span><input type="checkbox" name="features_used" value="Offline mode" role="switch"></label>
+          <label class="sw"><span>Auto-punctuation</span><input type="checkbox" name="features_used" value="Auto-punctuation" role="switch"></label>
+          <label class="sw"><span>Custom dictionary</span><input type="checkbox" name="features_used" value="Custom dictionary" role="switch"></label></div></div>
+      <div class="q"><label class="ql" for="langs">Languages you dictate in <small>(hold Ctrl/Cmd to pick several)</small></label>
+        <select id="langs" name="languages" multiple required><option>English</option><option>Bengali</option><option>Hindi</option><option>Spanish</option><option>French</option><option>German</option><option>Arabic</option><option>Portuguese</option><option>Chinese</option><option>Japanese</option></select></div>
+      <div class="grid2">
+        <div class="q"><label class="ql" for="wpd">Words dictated per day</label><input type="number" id="wpd" name="words_per_day" min="0" max="100000" step="100" required placeholder="e.g. 1500"></div>
+        <div class="q"><label class="ql" for="acc">Accuracy you see</label><div class="rng"><input type="range" id="acc" name="accuracy_pct" min="50" max="100" value="90"><output for="acc">90%</output></div></div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="step" data-id="cap3" data-captcha="grid" hidden>
+      <span class="tag cap">Security check</span><h1 tabindex="-1">Pick the images</h1><p class="lead">Select every matching square.</p><div class="cap-box"></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="step" data-id="compare" hidden>
+      <h1 tabindex="-1">Compared to other apps</h1><p class="lead">Paid tools like Wispr Flow are the usual alternative.</p>
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 20px"><legend class="ql">Have you used Wispr Flow or a similar paid dictation app?</legend>
+        <div class="opts cols"><label class="opt"><input type="radio" name="used_paid" value="Yes, currently" required> Yes, currently</label><label class="opt"><input type="radio" name="used_paid" value="Yes, in the past"> Yes, in the past</label><label class="opt"><input type="radio" name="used_paid" value="No, never"> No, never</label></div></fieldset>
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 20px"><legend class="ql">How does MicFlow compare?</legend>
+        <div class="opts"><label class="opt"><input type="radio" name="compare" value="Better" required> Better</label><label class="opt"><input type="radio" name="compare" value="About the same"> About the same</label><label class="opt"><input type="radio" name="compare" value="Worse"> Worse</label><label class="opt"><input type="radio" name="compare" value="Can't say"> I can't compare</label></div></fieldset>
+      <fieldset class="q" style="border:0;padding:0;margin:0 0 20px"><legend class="ql">Would you pay for extra MicFlow features?</legend>
+        <div class="opts cols"><label class="opt"><input type="radio" name="would_pay" value="Definitely" required> Definitely</label><label class="opt"><input type="radio" name="would_pay" value="Maybe"> Maybe</label><label class="opt"><input type="radio" name="would_pay" value="No, it should stay free"> No, keep it free</label></div></fieldset>
+      <div class="q"><label class="ql" for="price">What would be a fair monthly price? <small>(USD, 0 if none)</small></label><input type="number" id="price" name="fair_price_usd" min="0" max="100" step="0.5" required></div>
+      <div class="q"><span class="ql">Rank what matters most to you <small>(drag, or use the arrows)</small></span>
+        <ol class="rank" id="rank">
+          <li data-k="Accuracy"><span class="h" aria-hidden="true">⠿</span><span class="t">Accuracy</span><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="dn" aria-label="Move down">▼</button></li>
+          <li data-k="Speed"><span class="h" aria-hidden="true">⠿</span><span class="t">Speed</span><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="dn" aria-label="Move down">▼</button></li>
+          <li data-k="Privacy"><span class="h" aria-hidden="true">⠿</span><span class="t">Privacy</span><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="dn" aria-label="Move down">▼</button></li>
+          <li data-k="Price (free)"><span class="h" aria-hidden="true">⠿</span><span class="t">Price (free)</span><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="dn" aria-label="Move down">▼</button></li>
+          <li data-k="Offline use"><span class="h" aria-hidden="true">⠿</span><span class="t">Offline use</span><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="dn" aria-label="Move down">▼</button></li>
+        </ol><input type="hidden" name="priority_rank" value=""></div>
+      <div class="q"><label class="ql" for="clr">Pick a colour for the recording indicator</label><input type="color" id="clr" name="indicator_color" value="#e4572e"></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="step" data-id="cap4" data-captcha="slider" hidden>
+      <span class="tag cap">Security check</span><h1 tabindex="-1">Finish the puzzle</h1><p class="lead">Slide the piece into the gap.</p><div class="cap-box"></div>
+    </section>
+
+    <!-- 11 -->
+    <section class="step" data-id="words" hidden>
+      <h1 tabindex="-1">In your own words</h1><p class="lead">The part we read first.</p>
+      <div class="q"><label class="ql" for="love">What do you love about MicFlow?</label><textarea id="love" name="love" required maxlength="1000"></textarea></div>
+      <div class="q"><label class="ql" for="miss">What's missing or frustrating?</label><textarea id="miss" name="missing" required maxlength="1000"></textarea></div>
+      <div class="q"><label class="ql" for="feat">Search for a feature you want most</label><input type="search" id="feat" name="top_feature" list="feats" placeholder="Start typing…">
+        <datalist id="feats"><option>Real-time translation</option><option>Custom voice commands</option><option>Mobile app</option><option>Team vocabulary sharing</option><option>Better noise handling</option><option>Dark mode</option><option>Plugins / integrations</option></datalist></div>
+      <div class="q"><label class="ql" for="url">Link to a video, post or issue <small>(optional)</small></label><input type="url" id="url" name="link" placeholder="https://"></div>
+      <div class="q"><label class="ql" for="shot">Screenshots <small>(optional, images only)</small></label><input type="file" id="shot" name="screenshots" accept="image/*" multiple></div>
+      <div class="q"><label class="ql" for="slot">Open to a 15-minute chat? Pick a time <small>(optional)</small></label><input type="datetime-local" id="slot" name="interview_slot"></div>
+    </section>
+
+    <!-- 12 -->
+    <section class="step" data-id="cap5" data-captcha="rotate" hidden>
+      <span class="tag cap">Last security check</span><h1 tabindex="-1">Turn it upright</h1><p class="lead">Rotate the picture until it stands up straight.</p><div class="cap-box"></div>
+    </section>
+
+    <!-- 13 -->
+    <section class="step" data-id="review" hidden>
+      <h1 tabindex="-1">Review and send</h1><p class="lead">Check your answers, then send.</p>
+      <dl class="sum" id="sum"></dl>
+      <label class="opt" style="margin-bottom:8px"><input type="checkbox" name="ok_contact" value="yes"> You may email me about my feedback</label>
+      <label class="sw"><span>Keep me posted on MicFlow updates</span><input type="checkbox" name="newsletter" value="yes" role="switch"></label>
+    </section>
+
+    <!-- done -->
+    <section class="step" data-id="done" hidden>
+      <div class="done"><div class="big">🎉</div><h1 tabindex="-1">Thank you!</h1><p class="lead" id="doneMsg"></p>
+        <div class="cap-row" style="justify-content:center"><button type="button" id="dl">Download my answers</button><button type="button" id="cp">Copy to clipboard</button></div></div>
+    </section>
+
+    <div class="err" id="err" role="alert"></div>
+    <div class="nav" id="nav"><button type="button" id="back">← Back</button><button type="submit" class="primary" id="next">Next →</button></div>
+  </form>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:14px">MicFlow is a free, open alternative to paid dictation apps.</p>
+</main>
+
+<script>
+"use strict";
+/* ---------------------------------------------------------------
+   CONFIG: where completed responses are sent.
+   Leave ENDPOINT empty to keep answers in the browser only (the thank-you page then
+   offers a download). To receive responses, set it to a form backend that accepts a
+   JSON POST, e.g. Formspree, Web3Forms, or a Google Apps Script web-app URL.
+   --------------------------------------------------------------- */
+const ENDPOINT = "";
+const CONTACT_EMAIL = "";   // optional: shown on the thank-you page if no ENDPOINT is set
+
+const $ = (s, r = document) => r.querySelector(s);
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = a => a[rnd(0, a.length - 1)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---- build the repeated bits of markup (NPS scale, ratings matrix) ---- */
+$("#npsBox").innerHTML = Array.from({ length: 11 }, (_, i) => `<label><input type="radio" name="nps" value="${i}" ${i === 0 ? "required" : ""}>${i}</label>`).join("");
+$("#lkBody").innerHTML = [["accuracy", "Transcription accuracy"], ["speed", "Speed"], ["hotkey", "Hotkey & workflow"], ["privacy", "Privacy"], ["design", "Look & feel"]]
+  .map(([k, l]) => `<tr><td>${l}</td>${[1, 2, 3, 4, 5].map(n => `<td><input type="radio" name="rate_${k}" value="${n}" ${n === 1 ? "required" : ""} aria-label="${l}: ${n} of 5"></td>`).join("")}</tr>`).join("");
+
+/* ============================================================
+   CAPTCHAS: each mount(el, done) renders into el and calls done() when solved
+   ============================================================ */
+const Captcha = {};
+
+/* 1. Checkbox */
+Captcha.checkbox = (el, done) => {
+  el.innerHTML = `<div class="robot"><div class="box" role="checkbox" tabindex="0" aria-checked="false" aria-label="I'm not a robot"></div><span>I'm not a robot</span></div><div class="result" aria-live="polite"></div>`;
+  const box = $(".box", el); let busy = false, ok = false;
+  const run = () => { if (busy || ok) return; busy = true; box.innerHTML = '<div class="spin"></div>';
+    setTimeout(() => { ok = true; box.innerHTML = '<span class="tick">✓</span>'; box.setAttribute("aria-checked", "true"); $(".result", el).textContent = "Verified."; $(".result", el).className = "result good"; done(); }, 900); };
+  box.onclick = run; box.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); run(); } };
+};
+
+/* 2. Distorted text */
+Captcha.text = (el, done) => {
+  el.innerHTML = `<div class="cap-head"><span>Type the characters you see</span><button type="button" class="re">↻ New</button></div>
+    <canvas class="txt" width="240" height="80"></canvas>
+    <div class="cap-row"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Characters" aria-label="Captcha characters" maxlength="8"><button type="button" class="vf">Verify</button></div><div class="result" aria-live="polite"></div>`;
+  const cv = $("canvas", el), ctx = cv.getContext("2d"), inp = $("input", el), res = $(".result", el), ALPHA = [..."ABCDEFGHJKLMNPQRSTUVWXYZ23456789"];
+  let answer = "";
+  const draw = () => {
+    answer = Array.from({ length: 5 }, () => pick(ALPHA)).join(""); const W = cv.width, H = cv.height;
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#efe8dc"); g.addColorStop(1, "#f6e6d8"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) { ctx.strokeStyle = `hsla(${rnd(0, 360)},45%,40%,.55)`; ctx.lineWidth = rnd(1, 2); ctx.beginPath(); ctx.moveTo(rnd(0, W), rnd(0, H)); ctx.bezierCurveTo(rnd(0, W), rnd(0, H), rnd(0, W), rnd(0, H), rnd(0, W), rnd(0, H)); ctx.stroke(); }
+    const off = document.createElement("canvas"); off.width = W; off.height = H; const o = off.getContext("2d"); o.textBaseline = "middle"; o.textAlign = "center";
+    [...answer].forEach((ch, i) => { o.save(); o.translate(28 + i * 46 + rnd(-4, 4), H / 2 + rnd(-8, 8)); o.rotate(rnd(-28, 28) * Math.PI / 180); const s = rnd(90, 125) / 100; o.scale(s, s);
+      o.font = `bold ${pick([36, 40])}px ${pick(["Georgia", "Courier New", "Trebuchet MS", "Verdana"])}`; o.fillStyle = `hsl(${rnd(0, 360)},50%,28%)`; o.fillText(ch, 0, 0); o.restore(); });
+    const A = rnd(3, 5), P = rnd(30, 50), ph = Math.random() * 6;
+    for (let x = 0; x < W; x++) ctx.drawImage(off, x, 0, 1, H, x, Math.sin(x / P * 6.28 + ph) * A, 1, H);
+    for (let i = 0; i < 70; i++) { ctx.fillStyle = `hsla(${rnd(0, 360)},40%,35%,.5)`; ctx.fillRect(rnd(0, W), rnd(0, H), 2, 2); }
+    inp.value = "";
+  };
+  const verify = () => {
+    if (inp.value.trim().toUpperCase() === answer) { res.textContent = "Verified."; res.className = "result good"; el.querySelectorAll("input,button").forEach(b => b.disabled = true); done(); }
+    else { res.textContent = "Incorrect, here's a new one."; res.className = "result bad"; draw(); }
+  };
+  $(".re", el).onclick = draw; $(".vf", el).onclick = verify; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); verify(); } };
+  draw();
+};
+
+/* 3. Image grid */
+Captcha.grid = (el, done) => {
+  const SETS = { vehicles: ["🚗", "🚌", "🚕", "🚓", "🚜", "🚲"], animals: ["🐶", "🐱", "🐴", "🐘", "🦊", "🐢"], food: ["🍕", "🍎", "🍔", "🍩", "🥐", "🍇"], weather: ["☀️", "🌧️", "❄️", "⛈️", "🌈", "🌪️"], buildings: ["🏠", "🏢", "🏰", "⛪", "🏭", "🏥"] };
+  const render = msg => {
+    const names = Object.keys(SETS), target = pick(names), hits = shuffle(SETS[target]).slice(0, rnd(3, 4));
+    const others = shuffle(names.filter(n => n !== target).flatMap(n => SETS[n])).slice(0, 9 - hits.length);
+    const tiles = shuffle([...hits.map(e => ({ e, ok: 1 })), ...others.map(e => ({ e, ok: 0 }))]);
+    el.innerHTML = `<div class="prompt"><small>Select all squares with</small><b>${target}</b></div>
+      <div class="gridc">${tiles.map((t, i) => `<button type="button" class="tile" aria-pressed="false" aria-label="Tile ${i + 1}" data-ok="${t.ok}">${t.e}</button>`).join("")}</div>
+      <div class="cap-row"><button type="button" class="vf">Verify</button><button type="button" class="re">↻ New challenge</button></div><div class="result ${msg ? "bad" : ""}" aria-live="polite">${msg || ""}</div>`;
+    el.querySelectorAll(".tile").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
+    $(".re", el).onclick = () => render();
+    $(".vf", el).onclick = () => {
+      const t = [...el.querySelectorAll(".tile")];
+      if (t.every(b => (b.getAttribute("aria-pressed") === "true") === (b.dataset.ok === "1"))) { el.querySelectorAll("button").forEach(b => b.disabled = true); $(".result", el).textContent = "Verified."; $(".result", el).className = "result good"; done(); }
+      else render("Not quite. Here's a new challenge.");
+    };
+  };
+  render();
+};
+
+/* 4. Slider puzzle (native range slider moves the piece into the gap) */
+Captcha.slider = (el, done) => {
+  const W = 300, H = 150, S = 44, K = 9, PW = S + K, MAX = W - PW;
+  el.innerHTML = `<div class="cap-head"><span>Slide the piece into the gap</span><button type="button" class="re">↻ New</button></div>
+    <div class="puz"><canvas class="bg" width="${W}" height="${H}"></canvas><canvas class="piece" width="${PW}" height="${H}"></canvas></div>
+    <input type="range" min="0" max="${MAX}" value="0" step="1" aria-label="Move the puzzle piece" style="margin-top:12px"><div class="result" aria-live="polite"></div>`;
+  const bg = $(".bg", el), pc = $(".piece", el), rng = $("input", el), res = $(".result", el); let tx, ty;
+  const shape = (c, ox, oy) => { c.beginPath(); c.moveTo(ox, oy); c.lineTo(ox + S, oy); c.lineTo(ox + S, oy + S / 2 - K); c.arc(ox + S, oy + S / 2, K, -Math.PI / 2, Math.PI / 2, false); c.lineTo(ox + S, oy + S); c.lineTo(ox, oy + S); c.closePath(); };
+  const scene = msg => {
+    const c = bg.getContext("2d"), h = rnd(0, 360), g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, `hsl(${h},60%,70%)`); g.addColorStop(1, `hsl(${(h + 70) % 360},55%,45%)`); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 14; i++) { c.fillStyle = `hsla(${rnd(0, 360)},65%,${rnd(30, 80)}%,.65)`; c.beginPath(); if (i % 2) c.arc(rnd(0, W), rnd(0, H), rnd(12, 34), 0, 7); else c.rect(rnd(0, W), rnd(0, H), rnd(20, 60), rnd(20, 60)); c.fill(); }
+    tx = rnd(100, MAX - 6); ty = rnd(14, H - S - 14);
+    const p = pc.getContext("2d"); p.clearRect(0, 0, PW, H); p.save(); shape(p, 0, ty); p.clip(); p.drawImage(bg, tx, 0, PW, H, 0, 0, PW, H); p.restore();
+    p.lineWidth = 2; p.strokeStyle = "rgba(255,255,255,.9)"; shape(p, 0, ty); p.stroke();
+    c.save(); shape(c, tx, ty); c.fillStyle = "rgba(0,0,0,.45)"; c.fill(); c.restore();
+    rng.value = 0; pc.style.transform = "translateX(0)"; res.textContent = msg || ""; res.className = "result" + (msg ? " bad" : "");
+  };
+  rng.addEventListener("input", () => { pc.style.transform = `translateX(${rng.value}px)`; });
+  rng.addEventListener("change", () => {
+    if (Math.abs(+rng.value - tx) <= 6) { rng.disabled = true; $(".re", el).disabled = true; res.textContent = "Verified."; res.className = "result good"; done(); }
+    else scene("Didn't line up. Try again.");
+  });
+  $(".re", el).onclick = () => scene(); scene();
+};
+
+/* 5. Rotate upright */
+Captcha.rotate = (el, done) => {
+  const ITEMS = ["🐧", "🦒", "🌲", "🏠", "🚶", "🐓", "🗼", "🕯️", "🌵", "🦩"];
+  el.innerHTML = `<div class="cap-head"><span>Rotate the picture so it stands upright</span><button type="button" class="re">↻ New</button></div>
+    <div class="dial"><span></span></div><div class="cap-row"><input type="range" min="0" max="360" value="0" aria-label="Rotation"><button type="button" class="vf">Verify</button></div><div class="result" aria-live="polite"></div>`;
+  const span = $(".dial span", el), rng = $("input", el), res = $(".result", el); let start = 0;
+  const apply = () => { span.style.transform = `rotate(${(start + +rng.value) % 360}deg)`; };
+  const fresh = () => { span.textContent = pick(ITEMS); start = rnd(60, 300); rng.value = 0; apply(); };
+  rng.addEventListener("input", apply); $(".re", el).onclick = fresh;
+  $(".vf", el).onclick = () => { const a = (start + +rng.value) % 360;
+    if (Math.min(a, 360 - a) <= 12) { res.textContent = "Verified."; res.className = "result good"; el.querySelectorAll("input,button").forEach(b => b.disabled = true); done(); }
+    else { res.textContent = "Not upright yet. New picture loaded."; res.className = "result bad"; fresh(); } };
+  fresh();
+};
+
+/* ============================================================
+   FORM ENGINE
+   ============================================================ */
+const KEY = "micflow-feedback-v1";
+const f = $("#f"), steps = [...f.querySelectorAll(".step")], err = $("#err"), next = $("#next"), back = $("#back");
+const LAST = steps.length - 2;            // review step index; "done" is the final section
+const passed = new Set(), mounted = new Set();
+let cur = 0;
+
+const LABELS = { consent: "Consent", name: "Name", email: "Email", phone: "Phone", age: "Age", country: "Country", role: "Role", birthday: "Birthday",
+  heard: "Heard about MicFlow", platform: "Main device", uses: "Uses", started_month: "Started in", usual_time: "Usual dictation time", last_problem_week: "Last problem (week)",
+  happiness: "Happiness (0–100)", stars: "Overall rating (1–5)", nps: "Recommend (0–10)", reaction: "First-week reaction",
+  rate_accuracy: "Accuracy rating", rate_speed: "Speed rating", rate_hotkey: "Hotkey rating", rate_privacy: "Privacy rating", rate_design: "Look & feel rating",
+  features_used: "Features used", languages: "Languages", words_per_day: "Words per day", accuracy_pct: "Accuracy seen (%)",
+  used_paid: "Used paid apps", compare: "Compared to paid apps", would_pay: "Would pay", fair_price_usd: "Fair monthly price (USD)", priority_rank: "Priorities (top first)", indicator_color: "Indicator colour",
+  love: "Love", missing: "Missing", top_feature: "Top feature wanted", link: "Link", screenshots: "Screenshots", interview_slot: "Chat time", ok_contact: "OK to email", newsletter: "Updates" };
+
+/* ---- save / restore (text answers only; files and captcha state are not kept) ---- */
+const snapshot = () => { const d = {}; new FormData(f).forEach((v, k) => { if (v instanceof File) return; (d[k] ??= []).push(v); }); return d; };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ step: Math.min(cur, 0), data: snapshot() })); } catch {} };
+(() => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const d = s.data || {}; for (const el of f.elements) { if (!el.name || !(el.name in d) || el.type === "file") continue; const v = d[el.name];
+    if (el.type === "radio" || el.type === "checkbox") el.checked = v.includes(el.value); else if (el.multiple) [...el.options].forEach(o => o.selected = v.includes(o.value)); else el.value = v[0]; } })();
+f.addEventListener("input", persist); f.addEventListener("change", persist);
+
+/* ---- live widgets ---- */
+const FACES = [[20, "😞", "Frustrated"], [40, "😕", "Not great"], [60, "🙂", "Pretty good"], [80, "😄", "Happy"], [101, "🤩", "Delighted"]];
+const syncRange = r => { const o = r.parentElement.querySelector("output"); o.value = r.name === "accuracy_pct" ? r.value + "%" : r.value;
+  if (r.name === "happiness") { const [, e, t] = FACES.find(x => +r.value < x[0]); $("#face").textContent = e; $("#facetxt").textContent = t; } };
+f.querySelectorAll('input[type=range]').forEach(r => { r.addEventListener("input", () => syncRange(r)); if (r.name) syncRange(r); });
+
+const rank = $("#rank"), rankIn = f.elements.priority_rank;
+if (rankIn.value) rankIn.value.split(">").forEach(k => { const li = rank.querySelector(`[data-k="${k}"]`); if (li) rank.appendChild(li); });
+const saveRank = () => { rankIn.value = [...rank.children].map(li => li.dataset.k).join(">"); persist(); }; saveRank();
+rank.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const li = b.closest("li");
+  if (b.classList.contains("up") && li.previousElementSibling) rank.insertBefore(li, li.previousElementSibling);
+  else if (b.classList.contains("dn") && li.nextElementSibling) rank.insertBefore(li.nextElementSibling, li);
+  saveRank(); b.focus(); });
+let drag = null;
+rank.addEventListener("pointerdown", e => { const h = e.target.closest(".h"); if (!h) return; drag = h.closest("li"); drag.classList.add("drag"); h.setPointerCapture(e.pointerId); e.preventDefault(); });
+rank.addEventListener("pointermove", e => { if (!drag) return; const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("#rank li");
+  if (over && over !== drag) { const r = over.getBoundingClientRect(); rank.insertBefore(drag, e.clientY < r.top + r.height / 2 ? over : over.nextSibling); } });
+const endDrag = () => { if (drag) { drag.classList.remove("drag"); drag = null; saveRank(); } };
+rank.addEventListener("pointerup", endDrag); rank.addEventListener("pointercancel", endDrag);
+
+/* ---- navigation ---- */
+function show(n) {
+  cur = n; steps.forEach((s, i) => s.hidden = i !== n); err.textContent = "";
+  const s = steps[n], isCap = !!s.dataset.captcha, isDone = n === steps.length - 1;
+  $("#count").textContent = isDone ? "Complete" : `Step ${n + 1} of ${steps.length - 1}`;
+  $("#fill").style.width = Math.min(100, (n / (steps.length - 1)) * 100) + "%";
+  $("#nav").hidden = isDone; back.disabled = n === 0;
+  next.textContent = n === LAST ? "Send feedback" : "Next →";
+  if (isCap) { const box = $(".cap-box", s);
+    if (!mounted.has(s.dataset.id)) { mounted.add(s.dataset.id); Captcha[s.dataset.captcha](box, () => { passed.add(s.dataset.id); next.disabled = false; err.textContent = ""; }); }
+    next.disabled = !passed.has(s.dataset.id);
+  } else next.disabled = false;
+  if (s.dataset.id === "review") summary();
+  $("h1", s)?.focus({ preventScroll: true }); scrollTo({ top: 0 });
+}
+function validateStep(s) {
+  for (const el of s.querySelectorAll("input,select,textarea")) { if (!el.checkValidity()) { err.textContent = el.validationMessage || "Please complete this question."; el.focus(); return false; } }
+  for (const q of s.querySelectorAll("[data-need-one]")) { if (!q.querySelector("input:checked")) { err.textContent = q.dataset.needOne; q.querySelector("input").focus(); return false; } }
+  return true;
+}
+function answers() {
+  const out = {}; new FormData(f).forEach((v, k) => { (out[k] ??= []).push(v instanceof File ? v.name : v); });
+  for (const k in out) out[k] = out[k].filter(v => v !== "");
+  return out;
+}
+function summary() {
+  const a = answers();
+  $("#sum").innerHTML = Object.keys(LABELS).filter(k => a[k] && a[k].length && k !== "ok_contact" && k !== "newsletter")
+    .map(k => `<dt>${esc(LABELS[k])}</dt><dd>${esc(k === "priority_rank" ? a[k][0].split(">").join(" › ") : a[k].join(", "))}</dd>`).join("");
+}
+back.onclick = () => show(Math.max(0, cur - 1));
+f.addEventListener("submit", async e => {
+  e.preventDefault(); const s = steps[cur];
+  if (s.dataset.captcha) { if (passed.has(s.dataset.id)) show(cur + 1); return; }
+  if (!validateStep(s)) return;
+  if (cur < LAST) return show(cur + 1);
+  await submit();
+});
+
+/* ---- submit ---- */
+let payload = null;
+async function submit() {
+  const a = answers(), p = { app: "MicFlow", submitted_at: new Date().toISOString(), answers: a };
+  payload = p; next.disabled = true; next.textContent = "Sending…";
+  if (ENDPOINT) {
+    try {
+      const files = [...(f.elements.screenshots.files || [])], fd = new FormData();
+      fd.append("payload", JSON.stringify(p)); files.forEach(file => fd.append("screenshots", file));
+      const r = await fetch(ENDPOINT, { method: "POST", body: files.length ? fd : JSON.stringify(p), headers: files.length ? {} : { "Content-Type": "application/json" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+    } catch (x) { err.textContent = "We couldn't send your answers (" + x.message + "). Please try again."; next.disabled = false; next.textContent = "Send feedback"; return; }
+  }
+  try { localStorage.removeItem(KEY); } catch {}
+  $("#doneMsg").innerHTML = ENDPOINT ? "Your feedback was sent. We read every response."
+    : `Your answers are saved on this device only.${CONTACT_EMAIL ? ` Please send the downloaded file to <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>.` : ""}`;
+  show(steps.length - 1);
+}
+$("#dl").onclick = () => { const u = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = u; a.download = "micflow-feedback.json"; a.click(); URL.revokeObjectURL(u); };
+$("#cp").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(payload, null, 2)); $("#cp").textContent = "Copied ✓"; } catch { $("#cp").textContent = "Copy failed"; } };
+
+show(0);
+</script>
+</body>
+</html>

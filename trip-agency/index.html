@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tell us about your trip</title>
+<style>
+:root{--bg:#f4efe6;--ink:#1d2b2a;--mut:#5d6b69;--line:#ddd5c6;--acc:#0f766e;--acc-d:#0b5a54;--warm:#e07a3f;--card:#fff;--err:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 64px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600;margin:8px 0 4px}
+h1{font-size:26px;line-height:1.2;margin:0 0 14px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar{height:100%;width:0;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:8px 0 16px}
+.card{background:var(--card);border-radius:14px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{font-size:21px;margin:0 0 6px}
+.intro{color:var(--mut);margin:0 0 18px}
+.field{margin:0 0 20px;border:0;padding:0;min-width:0}
+.field[hidden],.step[hidden]{display:none}
+.lbl,legend{display:block;font-weight:600;margin:0 0 6px;padding:0}
+.req{color:var(--err)}
+.hint{font-size:13px;color:var(--mut);margin:-2px 0 8px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=url],input[type=date],input[type=month],select,textarea{width:100%;font:inherit;color:inherit;padding:10px 12px;border:1px solid #c9c0ae;border-radius:8px;background:#fff}
+textarea{resize:vertical;min-height:96px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #7cc7c0;outline-offset:1px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt:has(input:checked){border-color:var(--acc);background:#e8f5f3}
+.opt input{accent-color:var(--acc);width:18px;height:18px;margin:0}
+.stars{display:flex;gap:4px}
+.stars label{cursor:pointer;font-size:38px;line-height:1;color:#cfc7b6;position:relative}
+.stars label.on{color:#f0a500}
+.stars input,.faces input,.nps input,.lk input.sr{position:absolute;opacity:0;pointer-events:none}
+.stars label:focus-within,.faces label:focus-within,.nps label:focus-within{outline:3px solid #7cc7c0;border-radius:6px}
+.cap{font-size:14px;color:var(--mut);min-height:20px;margin-top:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.faces label{text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:12px;color:var(--mut)}
+.faces label span.e{display:block;font-size:30px}
+.faces label:has(input:checked){border-color:var(--acc);background:#e8f5f3;color:var(--ink)}
+.nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.nps label{text-align:center;padding:10px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-weight:600}
+.nps label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.range{display:flex;align-items:center;gap:14px}
+.range input{flex:1;accent-color:var(--acc);height:28px}
+.range output{min-width:84px;text-align:center;font-size:30px}
+.range output small{display:block;font-size:12px;color:var(--mut)}
+.tbl{overflow-x:auto}
+table.lk{width:100%;border-collapse:collapse;font-size:14px;min-width:460px}
+.lk th{font-weight:500;color:var(--mut);font-size:12px;padding:4px 2px;text-align:center}
+.lk td{padding:8px 2px;text-align:center;border-top:1px solid var(--line)}
+.lk td:first-child{text-align:left;padding-right:8px}
+.lk input{accent-color:var(--acc);width:20px;height:20px}
+.sw{display:flex;gap:12px;align-items:center;cursor:pointer;padding:10px 0}
+.sw input{position:absolute;opacity:0}
+.track{flex:none;width:46px;height:26px;border-radius:99px;background:#c9c0ae;position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+.track{background:var(--acc)}
+.sw input:checked+.track::after{transform:translateX(20px)}
+.sw input:focus-visible+.track{outline:3px solid #7cc7c0;outline-offset:2px}
+.err{color:var(--err);font-size:14px;margin-top:6px;min-height:0}
+.field.bad .opt,.field.bad input[type=text],.field.bad select,.field.bad textarea{border-color:var(--err)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+button{font:inherit;font-weight:600;padding:12px 22px;border-radius:10px;border:1px solid transparent;cursor:pointer}
+.next{background:var(--acc);color:#fff}
+.next:hover{background:var(--acc-d)}
+.back{background:#fff;border-color:#c9c0ae;color:var(--ink)}
+button[disabled]{opacity:.6;cursor:wait}
+.summary{border:1px solid var(--line);border-radius:10px;padding:4px 14px;margin:0 0 18px;font-size:14px}
+.summary div{padding:8px 0;border-top:1px solid var(--line)}
+.summary div:first-child{border-top:0}
+.summary b{display:block;font-weight:600}
+.summary span{color:var(--mut)}
+.done{text-align:center;padding:24px 0}
+.done h2{font-size:26px}
+.done .big{font-size:56px}
+.setup{margin-top:18px;padding:12px;border:1px dashed var(--warm);border-radius:10px;font-size:14px;text-align:left;color:var(--mut)}
+.setup button{margin:6px 6px 0 0;padding:8px 14px;background:#fff;border-color:#c9c0ae}
+.fail{color:var(--err);margin:0 0 12px;font-size:14px}
+@media(max-width:520px){.card{padding:18px}.nps{grid-template-columns:repeat(6,1fr)}.stars label{font-size:34px}.faces label span.e{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow" id="brand">Customer feedback</div>
+  <h1>How was your trip?</h1>
+  <div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="20" id="prog"><div class="bar" id="bar"></div></div>
+  <div class="meta"><span id="stepLabel"></span><span id="timeLeft"></span></div>
+  <div class="card" id="card">
+    <form id="f" novalidate autocomplete="off">
+      <div id="steps"></div>
+      <p class="fail" id="fail" role="alert" hidden></p>
+      <div class="nav">
+        <button type="button" class="back" id="back">← Back</button>
+        <button type="button" class="next" id="next">Next →</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+/* ===== Settings ===== */
+const AGENCY_NAME = "";   // e.g. "Sunrise Travels" – shown above the title
+const ENDPOINT = "";      // JSON POST endpoint (Formspree, Web3Forms, Google Apps Script…). Empty = answers stay in the browser.
+
+/* ===== Helpers ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const F = (t, n, l, o = {}) => ({ t, n, l, ...o });
+const STAR_WORDS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
+const FACES = [["😞","Awful"],["🙁","Poor"],["😐","Okay"],["🙂","Good"],["🤩","Amazing"]];
+const YN = ["Yes", "No"];
+
+/* ===== The 20 steps ===== */
+const STEPS = [
+ { title: "Welcome back 👋", intro: "Thank you for travelling with us. This survey takes about 5 minutes and every answer helps us plan better trips. Most questions are optional.",
+   fields: [
+    F("text","name","Your name",{ph:"Optional",auto:"name"}),
+    F("email","email","Email address",{ph:"Optional – only if you'd like a reply",auto:"email"}),
+    F("tel","phone","Phone number",{ph:"Optional",auto:"tel"})] },
+ { title: "About your trip", intro: "Tell us which trip you're giving feedback on.",
+   fields: [
+    F("text","destination","Where did you go?",{req:1,ph:"e.g. Bali, Istanbul, Swiss Alps"}),
+    F("select","trip_type","Type of trip",{req:1,opts:["Beach & relaxation","City break","Adventure & outdoors","Culture & history","Honeymoon / romantic","Family holiday","Business","Pilgrimage","Other"]}),
+    F("month","travel_month","When did you travel?",{req:1}),
+    F("radio","trip_length","How long was the trip?",{req:1,opts:["1–3 days","4–7 days","8–14 days","15+ days"]})] },
+ { title: "Who came along?", intro: "",
+   fields: [
+    F("radio","party","Who did you travel with?",{req:1,opts:["Solo","Partner","Family with children","Friends","Organised group"]}),
+    F("number","group_size","How many people were in your group (including you)?",{req:1,min:1,max:100,ph:"e.g. 4"}),
+    F("radio","first_time","Was this your first trip booked with us?",{opts:["Yes, first time","No, I've booked before"]})] },
+ { title: "How you booked", intro: "",
+   fields: [
+    F("select","channel","How did you book?",{req:1,opts:["Visited the office","Phone call","Our website","WhatsApp / chat","Email","Through a friend or relative"]}),
+    F("checkbox","found_us","How did you first hear about us?",{hint:"Tick all that apply.",opts:["Google search","Social media","Friend or family","Advertisement","I'm a returning customer","Other"]})] },
+ { title: "Overall, how was it?", intro: "Your gut feeling first.",
+   fields: [
+    F("stars","overall","Overall trip rating",{req:1}),
+    F("emoji","mood","Which face matches how the trip made you feel?",{req:1}),
+    F("text","headline","Describe the trip in one sentence",{ph:"Optional"})] },
+ { title: "How happy are you?", intro: "",
+   fields: [
+    F("range","happy","Drag the slider to show how happy you are with the trip",{face:1,lo:"Not happy at all",hi:"Over the moon"}),
+    F("radio","expectations","Did the trip live up to what you expected?",{req:1,opts:["Far below expectations","Slightly below","About what I expected","Slightly better","Far better than expected"]})] },
+ { title: "Would you recommend us?", intro: "",
+   fields: [
+    F("nps","nps","How likely are you to recommend us to a friend or colleague?",{req:1}),
+    F("textarea","nps_why","What's the main reason for your score?",{ph:"Optional"})] },
+ { title: "Planning & booking", intro: "Rate each part of the booking process.",
+   fields: [
+    F("likert","planning","Rate the following",{req:1,rows:[["ease","Ease of booking"],["price","Clear and honest pricing"],["recs","Quality of recommendations"],["speed","Speed of replies"],["docs","Help with visas and paperwork"]]})] },
+ { title: "Before you left", intro: "",
+   fields: [
+    F("radio","info_received","How was the pre-trip information (itinerary, tips, documents)?",{opts:["Not enough","Just right","Too much / overwhelming"]}),
+    F("checkbox","preferred_channel","How would you like us to keep in touch before a trip?",{opts:["Email","WhatsApp","Phone call","SMS","App notification"]}),
+    F("textarea","pre_trip_comment","Anything we should have told you before you travelled?",{ph:"Optional"})] },
+ { title: "Getting there", intro: "Flights, trains, transfers and other transport.",
+   fields: [
+    F("stars","transport_rating","Rate the transport arrangements"),
+    F("radio","on_time","Was everything on time?",{opts:["Yes, all on time","Minor delays","Major delays"]}),
+    F("checkbox","transport_issues","Did you run into any of these?",{opts:["Delays","Lost or damaged luggage","Uncomfortable seating","Poor airport or station transfers","Confusing connections","None of these"]})] },
+ { title: "Where you stayed", intro: "",
+   fields: [
+    F("text","hotel_name","Name of the main hotel / accommodation",{ph:"Optional"}),
+    F("stars","hotel_rating","Rate your accommodation"),
+    F("radio","hotel_match","Did it match the description we gave you?",{opts:["Better than described","As described","Worse than described"]}),
+    F("checkbox","hotel_issues","Any issues?",{opts:["Cleanliness","Noise","Location","Staff","Food","Facilities","None"]})] },
+ { title: "Itinerary, activities & food", intro: "",
+   fields: [
+    F("radio","pace","How was the pace of the itinerary?",{req:1,opts:["Too rushed","Just right","Too slow"]}),
+    F("checkbox","activities_liked","Which activities did you enjoy most?",{opts:["Sightseeing","Beaches & water sports","Hiking & nature","Food tours & dining","Shopping","Museums & culture","Nightlife","Spa & relaxation"]}),
+    F("range","food_rating","How would you rate the food, from 1 to 10?",{min:1,max:10,lo:"1 – Terrible",hi:"10 – Delicious"}),
+    F("radio","dietary","Were your dietary needs looked after?",{opts:["Yes, fully","Partly","No","Not applicable"]}),
+    F("textarea","itinerary_comment","Would you change anything about the itinerary?",{ph:"Optional"})] },
+ { title: "Guides & local staff", intro: "",
+   fields: [
+    F("stars","guide_rating","Rate your guide / local representative"),
+    F("checkbox","guide_traits","What did they do well?",{opts:["Knowledgeable","Friendly","Punctual","Flexible","Spoke my language","Safety-minded","Good storyteller"]}),
+    F("text","guide_name","Guide's name",{ph:"Optional – so we can thank them"}),
+    F("textarea","guide_comment","Any comments about the guide or local team?",{ph:"Optional"})] },
+ { title: "Value for money", intro: "",
+   fields: [
+    F("radio","value","How would you rate the value for money?",{req:1,opts:["Poor value","Fair","Good value","Great value"]}),
+    F("select","price_band","Roughly what did you pay per person?",{opts:["Under $500","$500 – $1,000","$1,000 – $2,500","$2,500 – $5,000","Over $5,000","Prefer not to say"]}),
+    F("radio","pay_more","Would you pay a bit more for a better experience?",{opts:["Yes","Maybe","No"]})] },
+ { title: "Safety & support", intro: "",
+   fields: [
+    F("radio","felt_safe","How safe did you feel during the trip?",{req:1,opts:["Very safe","Mostly safe","Sometimes uneasy","Unsafe"]}),
+    F("radio","used_support","Did you contact our support team while travelling?",{opts:YN}),
+    F("stars","support_rating","How helpful was our support?",{showIf:a=>a.used_support==="Yes"}),
+    F("select","support_speed","How quickly did we respond?",{showIf:a=>a.used_support==="Yes",opts:["Within minutes","Within an hour","Several hours","Next day or later"]})] },
+ { title: "Any problems?", intro: "We want to know, even about small things.",
+   fields: [
+    F("radio","had_problem","Did anything go wrong on your trip?",{req:1,opts:YN}),
+    F("checkbox","problem_type","What kind of problem was it?",{showIf:a=>a.had_problem==="Yes",opts:["Transport","Accommodation","Guide / activity","Payment or billing","Health or safety","Communication","Other"]}),
+    F("date","problem_date","When did it happen?",{showIf:a=>a.had_problem==="Yes"}),
+    F("textarea","problem_detail","Please tell us what happened",{showIf:a=>a.had_problem==="Yes",ph:"The more detail the better"}),
+    F("radio","resolved","Was it resolved to your satisfaction?",{showIf:a=>a.had_problem==="Yes",opts:["Yes, fully","Partly","No"]})] },
+ { title: "Your highlights", intro: "",
+   fields: [
+    F("textarea","best_moment","What was the best moment of your trip?",{ph:"Optional"}),
+    F("date","best_date","On which day did it happen?"),
+    F("url","photos_link","Link to your photos (Google Photos, Instagram, etc.)",{ph:"https://… (optional)"})] },
+ { title: "How can we do better?", intro: "This is the most useful part for us. Be as honest as you like.",
+   fields: [
+    F("checkbox","improve_areas","Which areas should we improve?",{opts:["Booking process","Pricing & transparency","Communication","Itinerary planning","Accommodation choices","Transport","Guides & staff","Support during the trip","After-trip follow-up"]}),
+    F("select","top_priority","If we could fix just one thing, what should it be?",{opts:["Booking process","Pricing & transparency","Communication","Itinerary planning","Accommodation choices","Transport","Guides & staff","Support during the trip","After-trip follow-up","Something else"]}),
+    F("textarea","improve_text","What could we improve, and how?",{ph:"Your ideas, suggestions or complaints"})] },
+ { title: "Your next adventure", intro: "",
+   fields: [
+    F("radio","rebook","Would you book with us again?",{req:1,opts:["Definitely","Probably","Not sure","Probably not","No"]}),
+    F("text","next_dest","Where would you like to go next?",{ph:"Optional"}),
+    F("checkbox","interests","What kind of trips interest you?",{opts:["Beaches","Cities","Mountains","Safari & wildlife","Cruises","Road trips","Food & wine","Pilgrimage","Wellness retreats"]}),
+    F("select","budget","Typical budget per person for your next trip",{opts:["Under $500","$500 – $1,000","$1,000 – $2,500","$2,500 – $5,000","Over $5,000"]}),
+    F("month","next_window","When might you travel next?"),
+    F("switch","testimonial_ok","You may quote my feedback (without my last name) in your marketing"),
+    F("switch","contact_ok","You may contact me about my feedback")] },
+ { title: "Review & send", intro: "Check your answers, add anything else, then send.", review: 1,
+   fields: [
+    F("textarea","anything_else","Anything else you'd like to tell us?",{ph:"Optional"})] }
+];
+
+/* ===== Rendering ===== */
+const form = $("#f"), stepsEl = $("#steps");
+let cur = 0, touched = new Set();
+
+function control(f) {
+  const n = f.n, ph = f.ph ? ` placeholder="${esc(f.ph)}"` : "", ac = f.auto ? ` autocomplete="${f.auto}"` : "";
+  switch (f.t) {
+    case "text": case "email": case "tel": case "url": case "date": case "month":
+      return `<input id="${n}" name="${n}" type="${f.t}"${ph}${ac}${f.t==="text"?' maxlength="200"':""}>`;
+    case "number":
+      return `<input id="${n}" name="${n}" type="number" inputmode="numeric" min="${f.min}" max="${f.max}"${ph}>`;
+    case "textarea":
+      return `<textarea id="${n}" name="${n}" rows="4" maxlength="2000"${ph}></textarea>`;
+    case "select":
+      return `<select id="${n}" name="${n}"><option value="">Choose…</option>${f.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+    case "radio": case "checkbox":
+      return `<div class="opts">${f.opts.map(o=>`<label class="opt"><input type="${f.t}" name="${n}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>`;
+    case "stars":
+      return `<div class="stars">${[1,2,3,4,5].map(i=>`<label title="${i} – ${STAR_WORDS[i-1]}"><input type="radio" name="${n}" value="${i}"><span aria-hidden="true">★</span><span class="sr">${i} star${i>1?"s":""}</span></label>`).join("")}</div><div class="cap"></div>`;
+    case "emoji":
+      return `<div class="faces">${FACES.map(([e,w],i)=>`<label><input type="radio" name="${n}" value="${i+1}"><span class="e" aria-hidden="true">${e}</span>${w}</label>`).join("")}</div>`;
+    case "nps":
+      return `<div class="nps">${Array.from({length:11},(_,i)=>`<label><input type="radio" name="${n}" value="${i}">${i}</label>`).join("")}</div><div class="ends"><span>Not at all likely</span><span>Extremely likely</span></div>`;
+    case "range": {
+      const mn = f.min ?? 0, mx = f.max ?? 100;
+      return `<div class="range"><input id="${n}" name="${n}" type="range" min="${mn}" max="${mx}" value="${Math.round((mn+mx)/2)}"><output data-out="${n}">—</output></div><div class="ends"><span>${esc(f.lo||"")}</span><span>${esc(f.hi||"")}</span></div>`;
+    }
+    case "likert":
+      return `<div class="tbl"><table class="lk"><thead><tr><th></th>${STAR_WORDS.map(w=>`<th>${w}</th>`).join("")}</tr></thead><tbody>${f.rows.map(([k,l])=>`<tr><td>${esc(l)}</td>${[1,2,3,4,5].map(i=>`<td><input type="radio" name="${n}_${k}" value="${i}" aria-label="${esc(l)}: ${STAR_WORDS[i-1]}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    case "switch":
+      return `<label class="sw"><input type="checkbox" name="${n}" role="switch"><span class="track"></span><span>${esc(f.l)}</span></label>`;
+  }
+}
+const GROUP = new Set(["radio","checkbox","stars","emoji","nps","likert","range"]);
+function fieldHTML(f) {
+  const hint = f.hint ? `<div class="hint">${esc(f.hint)}</div>` : "";
+  const req = f.req ? ' <span class="req" aria-hidden="true">*</span>' : "";
+  let inner;
+  if (f.t === "switch") inner = control(f);
+  else if (GROUP.has(f.t)) inner = `<fieldset class="field" data-f="${f.n}" style="margin:0"><legend>${esc(f.l)}${req}</legend>${hint}${control(f)}</fieldset>`;
+  else inner = `<label class="lbl" for="${f.n}">${esc(f.l)}${req}</label>${hint}${control(f)}`;
+  return `<div class="field" data-w="${f.n}">${inner}<div class="err" role="alert"></div></div>`;
+}
+stepsEl.innerHTML = STEPS.map((s, i) => `<section class="step" data-i="${i}" hidden aria-labelledby="h${i}"><h2 id="h${i}" tabindex="-1">${s.title}</h2>${s.intro?`<p class="intro">${esc(s.intro)}</p>`:""}${s.fields.map(fieldHTML).join("")}${s.review?'<div class="summary" id="summary"></div>':""}</section>`).join("");
+if (AGENCY_NAME) $("#brand").textContent = AGENCY_NAME;
+
+/* ===== Reading answers ===== */
+const ALL = STEPS.flatMap(s => s.fields);
+function read(f) {
+  const q = n => form.querySelectorAll(`[name="${n}"]`);
+  switch (f.t) {
+    case "checkbox": return [...q(f.n)].filter(x => x.checked).map(x => x.value);
+    case "switch": return q(f.n)[0].checked;
+    case "radio": case "stars": case "emoji": case "nps": { const c = form.querySelector(`[name="${f.n}"]:checked`); return c ? c.value : ""; }
+    case "range": return touched.has(f.n) ? Number(q(f.n)[0].value) : "";
+    case "likert": { const o = {}; f.rows.forEach(([k]) => { const c = form.querySelector(`[name="${f.n}_${k}"]:checked`); if (c) o[k] = Number(c.value); }); return o; }
+    default: return q(f.n)[0].value.trim();
+  }
+}
+const raw = () => Object.fromEntries(ALL.map(f => [f.n, read(f)]));
+const empty = (f, v) => f.t === "likert" ? Object.keys(v).length < f.rows.length : f.t === "switch" ? false : (v === "" || v == null || (Array.isArray(v) && !v.length));
+function visibleFields(step) { const a = raw(); return step.fields.filter(f => !f.showIf || f.showIf(a)); }
+function answers() {
+  const a = raw(), out = {};
+  ALL.forEach(f => { if (!f.showIf || f.showIf(a)) { const v = a[f.n]; if (f.t === "switch" || !empty(f, v)) out[f.n] = v; } });
+  return out;
+}
+function refreshVisibility() {
+  const a = raw();
+  ALL.forEach(f => { if (f.showIf) form.querySelector(`[data-w="${f.n}"]`).hidden = !f.showIf(a); });
+}
+
+/* ===== Navigation ===== */
+function show(i) {
+  cur = i;
+  stepsEl.querySelectorAll(".step").forEach(s => s.hidden = +s.dataset.i !== i);
+  const n = STEPS.length;
+  $("#bar").style.width = ((i + 1) / n * 100) + "%";
+  $("#prog").setAttribute("aria-valuenow", i + 1);
+  $("#stepLabel").textContent = `Step ${i + 1} of ${n}`;
+  const mins = Math.max(1, Math.round((n - i) * 0.25));
+  $("#timeLeft").textContent = i === n - 1 ? "Last step" : `About ${mins} min left`;
+  $("#back").style.visibility = i === 0 ? "hidden" : "visible";
+  $("#next").textContent = i === n - 1 ? "Send feedback ✓" : "Next →";
+  $("#fail").hidden = true;
+  refreshVisibility();
+  if (STEPS[i].review) buildSummary();
+  const h = $(`#h${i}`); h.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function validate(i) {
+  let first = null;
+  visibleFields(STEPS[i]).forEach(f => {
+    const w = form.querySelector(`[data-w="${f.n}"]`), err = w.querySelector(".err");
+    let msg = "";
+    const v = read(f);
+    if (f.req && empty(f, v)) msg = f.t === "likert" ? "Please rate every row." : "Please answer this question.";
+    else if (!GROUP.has(f.t) && f.t !== "switch") {
+      const el = form.querySelector(`[name="${f.n}"]`);
+      if (v !== "" && !el.checkValidity()) msg = el.validationMessage || "Please check this answer.";
+    }
+    err.textContent = msg; w.classList.toggle("bad", !!msg);
+    if (msg && !first) first = w;
+  });
+  if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); const c = first.querySelector("input,select,textarea"); if (c) c.focus({ preventScroll: true }); }
+  return !first;
+}
+$("#next").onclick = () => {
+  if (!validate(cur)) return;
+  if (cur === STEPS.length - 1) submit(); else show(cur + 1);
+};
+$("#back").onclick = () => { if (cur > 0) show(cur - 1); };
+form.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "BUTTON") { e.preventDefault(); $("#next").click(); } });
+form.addEventListener("submit", e => e.preventDefault());
+
+/* ===== Live widgets ===== */
+function faceFor(v, mn, mx) { return FACES[Math.min(4, Math.floor((v - mn) / (mx - mn + 1) * 5))][0]; }
+form.addEventListener("input", e => {
+  const t = e.target;
+  if (t.type === "range") {
+    touched.add(t.name);
+    const f = ALL.find(x => x.n === t.name), mn = +t.min, mx = +t.max;
+    form.querySelector(`[data-out="${t.name}"]`).innerHTML = f.face ? `${faceFor(+t.value, mn, mx)}<small>${t.value}/${mx}</small>` : `<small></small>${t.value}`;
+  }
+});
+form.addEventListener("change", e => {
+  const t = e.target;
+  if (t.closest(".stars")) {
+    const v = +t.value; const box = t.closest(".stars");
+    box.querySelectorAll("label").forEach((l, i) => l.classList.toggle("on", i < v));
+    box.parentElement.querySelector(".cap").textContent = `${v} – ${STAR_WORDS[v - 1]}`;
+  }
+  const w = t.closest("[data-w]"); if (w) { w.classList.remove("bad"); w.querySelector(".err").textContent = ""; }
+  refreshVisibility();
+});
+form.addEventListener("input", e => { const w = e.target.closest("[data-w]"); if (w) { w.classList.remove("bad"); w.querySelector(".err").textContent = ""; } });
+
+/* ===== Summary & submit ===== */
+function fmt(f, v) {
+  if (f.t === "likert") return f.rows.filter(([k]) => v[k]).map(([k, l]) => `${l}: ${v[k]}/5`).join(" · ");
+  if (f.t === "switch") return v ? "Yes" : "No";
+  if (Array.isArray(v)) return v.join(", ");
+  if (f.t === "stars") return `${v}/5`;
+  if (f.t === "emoji") return FACES[v - 1].join(" ");
+  if (f.t === "nps") return `${v}/10`;
+  if (f.t === "range") return `${v}`;
+  return String(v);
+}
+function buildSummary() {
+  const a = answers();
+  const rows = ALL.filter(f => f.n !== "anything_else" && f.n in a && !(f.t === "switch" && !a[f.n]))
+    .map(f => `<div><b>${esc(f.l)}</b><span>${esc(fmt(f, a[f.n]))}</span></div>`).join("");
+  $("#summary").innerHTML = rows || "<div><span>No answers yet.</span></div>";
+}
+let payload = null;
+async function submit() {
+  const btn = $("#next"), fail = $("#fail");
+  payload = { app: "Trip feedback survey", agency: AGENCY_NAME || undefined, submitted_at: new Date().toISOString(), answers: answers() };
+  fail.hidden = true; btn.disabled = true; btn.textContent = "Sending…";
+  if (ENDPOINT) {
+    try {
+      const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+    } catch (err) {
+      fail.textContent = "Sorry, we couldn't send your feedback. Please check your connection and try again."; fail.hidden = false;
+      btn.disabled = false; btn.textContent = "Send feedback ✓"; return;
+    }
+  }
+  finish();
+}
+function finish() {
+  $("#prog").hidden = true; document.querySelector(".meta").hidden = true;
+  const setup = ENDPOINT ? "" : `<div class="setup"><b>Setup note (only shown while no ENDPOINT is configured):</b> responses are not being sent anywhere yet, they exist only in this browser. Download a copy below, or set <code>ENDPOINT</code> in the page's script to collect responses automatically.<br><button type="button" id="dl">Download JSON</button><button type="button" id="cp">Copy JSON</button></div>`;
+  $("#card").innerHTML = `<div class="done"><div class="big">🌍</div><h2>Thank you!</h2><p class="intro">Your feedback has been sent. We read every response and use it to make the next trip even better. Safe travels!</p>${setup}</div>`;
+  const dl = $("#dl"); if (dl) {
+    dl.onclick = () => { const u = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" })); const a = document.createElement("a"); a.href = u; a.download = "trip-feedback.json"; a.click(); URL.revokeObjectURL(u); };
+    $("#cp").onclick = async e => { try { await navigator.clipboard.writeText(JSON.stringify(payload, null, 2)); e.target.textContent = "Copied ✓"; } catch { e.target.textContent = "Copy failed"; } };
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+show(0);
+</script>
+</body>
+</html>
