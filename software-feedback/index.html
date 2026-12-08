@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Feedback Survey</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4fb;color:#1d1b2e;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:24px 16px 48px}
+header p{margin:0;color:#5b45d6;font-weight:700}
+h1{margin:2px 0 14px;font-size:1.5rem}
+.bar{height:8px;background:#ddd9f0;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#5b45d6}
+#count{color:#625f78;font-size:.875rem;margin:6px 0 14px}
+form{background:#fff;border:1px solid #ddd9f0;border-radius:16px;padding:22px}
+h2{margin:0 0 16px;font-size:1.2rem;outline:none}
+.field{margin:0 0 18px;border:0;padding:0;min-width:0}
+.field>label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+input[type=text],input[type=email],select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfcbe6;border-radius:10px;background:#fff;color:inherit}
+textarea{min-height:100px;resize:vertical}
+input[type=range]{width:100%;accent-color:#5b45d6}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;align-items:center;gap:7px;border:1px solid #cfcbe6;border-radius:999px;padding:7px 13px;cursor:pointer}
+.opts input{accent-color:#5b45d6;margin:0}
+canvas{display:block;max-width:100%;border:1px solid #cfcbe6;border-radius:10px;margin-bottom:8px}
+.nav{display:flex;justify-content:space-between;gap:12px}
+button{font:inherit;font-weight:600;border:1px solid #cfcbe6;background:#fff;color:inherit;border-radius:10px;padding:10px 18px;cursor:pointer}
+button.primary{background:#5b45d6;border-color:#5b45d6;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #a99cf5;outline-offset:1px}
+#error{color:#b42318;font-weight:600;min-height:1.5em;margin:0 0 6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header><p>Northbyte Software</p><h1>Tell us about our software</h1></header>
+  <div class="bar"><i></i></div>
+  <p id="count"></p>
+  <form id="form" novalidate>
+    <section>
+      <h2 tabindex="-1">About you</h2>
+      <div class="field"><label for="name">Full name</label><input type="text" id="name" name="name" autocomplete="name" required></div>
+      <div class="field"><label for="email">Work email</label><input type="email" id="email" name="email" autocomplete="email" required></div>
+    </section>
+
+    <section hidden>
+      <h2 tabindex="-1">Verify you are human</h2>
+      <div class="field">
+        <label for="captcha">Type the characters in the picture</label>
+        <canvas id="pic" width="260" height="80" role="img" aria-label="CAPTCHA: distorted characters"></canvas>
+        <button type="button" id="refresh">New picture</button>
+      </div>
+      <div class="field"><input type="text" id="captcha" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" aria-label="CAPTCHA answer"></div>
+    </section>
+
+    <section hidden>
+      <h2 tabindex="-1">How you use it</h2>
+      <div class="field"><label for="product">Product</label><select id="product" name="product" required><option value="">Choose one</option><option>Desktop app</option><option>Web app</option><option>Mobile app</option><option>API</option></select></div>
+      <div class="field"><label for="role">Your role</label><select id="role" name="role" required><option value="">Choose one</option><option>Developer</option><option>Designer</option><option>Manager</option><option>Support</option><option>Other</option></select></div>
+      <fieldset class="field" data-required><legend>How often do you use it?</legend><div class="opts" data-name="frequency" data-type="radio" data-options="Daily|Weekly|Monthly|Rarely"></div></fieldset>
+    </section>
+
+    <section hidden>
+      <h2 tabindex="-1">Your experience</h2>
+      <fieldset class="field" data-required><legend>Ease of use (1 is hard, 5 is easy)</legend><div class="opts" data-name="ease" data-type="radio" data-options="1|2|3|4|5"></div></fieldset>
+      <div class="field"><label for="speed">Speed and reliability: <output id="speedOut">5</output> / 10</label><input type="range" id="speed" name="speed" min="0" max="10" value="5"></div>
+      <fieldset class="field"><legend>Features you use most</legend><div class="opts" data-name="features" data-type="checkbox" data-options="Dashboard|Reports|Integrations|Automation|Search|Collaboration"></div></fieldset>
+    </section>
+
+    <section hidden>
+      <h2 tabindex="-1">Final thoughts</h2>
+      <fieldset class="field" data-required><legend>How likely are you to recommend us? (0 to 10)</legend><div class="opts" data-name="recommend" data-type="radio" data-options="0|1|2|3|4|5|6|7|8|9|10"></div></fieldset>
+      <div class="field"><label for="improve">What should we improve?</label><textarea id="improve" name="improve" maxlength="1000" required></textarea></div>
+      <div class="field"><div class="opts"><label><input type="checkbox" name="followup" value="Yes">You may contact me about my feedback</label></div></div>
+    </section>
+
+    <p id="error" role="alert"></p>
+    <div class="nav"><button type="button" id="back">Back</button><button type="submit" class="primary" id="next">Next</button></div>
+  </form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const form = $("form"), steps = [...form.querySelectorAll("section")];
+form.querySelectorAll("[data-options]").forEach(box => {
+  box.innerHTML = box.dataset.options.split("|").map(o => `<label><input type="${box.dataset.type}" name="${box.dataset.name}" value="${o}">${o}</label>`).join("");
+});
+
+// Front-end check for demo use. A real site must verify the answer on a server.
+const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let code = "", step = 0, verified = false;
+const rand = n => Math.random() * n;
+function newCaptcha(){
+  code = Array.from({length: 6}, () => CHARS[Math.floor(rand(CHARS.length))]).join("");
+  const c = $("pic").getContext("2d");
+  c.fillStyle = "#efedfa"; c.fillRect(0, 0, 260, 80);
+  [...code].forEach((ch, i) => {
+    c.save();
+    c.translate(30 + i * 40, 42 + rand(14) - 7);
+    c.rotate(rand(.7) - .35);
+    c.font = `bold ${32 + rand(8)}px Georgia, serif`;
+    c.fillStyle = `hsl(${240 + rand(60)} 50% 30%)`;
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(ch, 0, 0);
+    c.restore();
+  });
+  for(let i = 0; i < 7; i++){
+    c.strokeStyle = `hsl(${rand(360)} 45% 50% / .55)`;
+    c.beginPath(); c.moveTo(rand(260), rand(80)); c.bezierCurveTo(rand(260), rand(80), rand(260), rand(80), rand(260), rand(80)); c.stroke();
+  }
+  $("captcha").value = "";
+}
+$("refresh").onclick = () => { verified = false; newCaptcha(); };
+$("captcha").oninput = () => verified = false;
+
+function go(i, focus){
+  step = i;
+  steps.forEach((s, n) => s.hidden = n !== i);
+  document.querySelector(".bar i").style.width = (i / steps.length * 100) + "%";
+  $("count").textContent = `Step ${i + 1} of ${steps.length}`;
+  $("back").disabled = i === 0;
+  $("next").textContent = i === steps.length - 1 ? "Submit" : "Next";
+  $("error").textContent = "";
+  if(focus) steps[i].querySelector("h2").focus();
+}
+
+function problem(){
+  const s = steps[step];
+  if(step === 1 && !verified){
+    if($("captcha").value.trim().toUpperCase() !== code){ newCaptcha(); return "That did not match. Try the new picture."; }
+    verified = true;
+  }
+  for(const el of s.querySelectorAll("[required]"))
+    if(!el.value.trim() || !el.validity.valid) return `Please complete “${el.labels[0].textContent}”.`;
+  for(const set of s.querySelectorAll("[data-required]"))
+    if(!set.querySelector(":checked")) return `Please answer “${set.querySelector("legend").textContent}”.`;
+  return "";
+}
+
+$("back").onclick = () => go(step - 1, true);
+$("speed").oninput = e => $("speedOut").value = e.target.value;
+form.onsubmit = e => {
+  e.preventDefault();
+  const bad = problem();
+  if(bad){ $("error").textContent = bad; return; }
+  if(step < steps.length - 1) return go(step + 1, true);
+  const data = new FormData(form), answers = {};
+  for(const key of new Set(data.keys())) answers[key] = key === "features" ? data.getAll(key) : data.get(key);
+  const json = JSON.stringify({submitted_at: new Date().toISOString(), answers}, null, 2);
+  document.querySelector(".bar i").style.width = "100%";
+  $("count").textContent = "Completed";
+  form.innerHTML = `<h2 tabindex="-1">Thank you!</h2><p>This demo is not connected to a server, so nothing was sent. You can download your answers.</p><div class="nav"><button type="button" id="again">Start again</button><button type="button" class="primary" id="dl">Download answers</button></div>`;
+  form.onsubmit = ev => ev.preventDefault();
+  $("again").onclick = () => location.reload();
+  $("dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json], {type: "application/json"}));
+    a.download = "software-feedback.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  form.querySelector("h2").focus();
+};
+
+newCaptcha();
+go(0);
+</script>
+</body>
+</html>
